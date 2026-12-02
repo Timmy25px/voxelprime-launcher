@@ -2,8 +2,9 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoxelPrime — Lanceur de Versions</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxelPrime — Lanceur Officiel des Versions</title>
+  <!-- Polices pixelisées identiques à VoxelPrime -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
@@ -11,175 +12,700 @@
     :root {
       --mc-font: 'Press Start 2P', 'VT323', monospace;
       --mc-font-lg: 'VT323', monospace;
+      --mc-btn-bg: #6f6f6f;
+      --mc-btn-hover: #7d89a8;
+      --mc-btn-border-light: #a8a8a8;
+      --mc-btn-border-dark: #373737;
+      --mc-panel-bg: #262626;
+      --mc-green: #56964b;
+      --mc-alpha: #d97a54;
+      --mc-beta: #55aaff;
+      --mc-release: #55ff55;
+      --mc-other: #c066ff;
     }
-    * { box-sizing: border-box; user-select: none; image-rendering: pixelated; }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      image-rendering: pixelated;
+    }
+
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      background-color: #141414; font-family: var(--mc-font); color: #ffffff;
-    }
-    .mc-panorama-bg {
+      margin: 0;
+      padding: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 35%, rgba(65, 115, 175, 0.35), rgba(14, 18, 26, 0.92)),
-                  linear-gradient(180deg, #2d4c73 0%, #4b739e 42%, #293824 43%, #192216 100%);
-      display: flex; flex-direction: column; align-items: center; padding: 30px 16px;
+      font-family: var(--mc-font);
+      color: #ffffff;
+      background-color: #1c1612;
+      /* Fond terre/pierre inspiré de VoxelPrime */
+      background-image:
+        radial-gradient(circle at 50% 15%, rgba(65, 115, 175, 0.28), rgba(14, 18, 26, 0.92)),
+        radial-gradient(rgba(0,0,0,0.45) 15%, transparent 16%),
+        radial-gradient(rgba(255,255,255,0.03) 15%, transparent 16%);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      background-position: 0 0, 0 0, 16px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
-    .mc-logo-wrap { text-align: center; margin-bottom: 20px; }
+
+    /* En-tête & Logo */
+    header {
+      width: 100%;
+      max-width: 1100px;
+      padding: 28px 16px 16px;
+      text-align: center;
+      position: relative;
+    }
+
     .mc-logo {
-      font-size: clamp(22px, 4.5vw, 46px); letter-spacing: 3px; color: #e2e2e2;
-      text-shadow: 0 4px 0 #555555, 0 8px 0 #262626, 4px 8px 14px rgba(0, 0, 0, 0.85); margin: 0;
+      font-size: clamp(24px, 5vw, 48px);
+      letter-spacing: 3px;
+      color: #e2e2e2;
+      text-shadow:
+        0 4px 0 #555555,
+        0 8px 0 #262626,
+        4px 8px 14px rgba(0, 0, 0, 0.85);
+      margin: 0;
+      line-height: 1.2;
     }
+
     .mc-subtitle {
-      font-size: 10px; color: #a0a0a0; text-shadow: 1px 1px 0 #000; margin-top: 8px; letter-spacing: 1px;
+      font-size: 11px;
+      color: #b8b8b8;
+      text-shadow: 2px 2px 0 #1e1e1e;
+      margin-top: 10px;
+      letter-spacing: 1px;
     }
-    .launcher-container { width: min(850px, 95vw); display: flex; flex-direction: column; gap: 20px; }
-    .search-bar {
-      width: 100%; background: rgba(0, 0, 0, 0.75); border: 2px solid #888;
-      color: #fff; font-family: var(--mc-font); font-size: 11px; padding: 12px 14px; outline: none;
+
+    .mc-splash {
+      display: inline-block;
+      color: #ffff55;
+      text-shadow: 2px 2px 0 #3f3f00;
+      font-size: clamp(9px, 1.4vw, 12px);
+      transform: rotate(-4deg);
+      margin-top: 12px;
+      animation: splashPulse 0.65s infinite alternate ease-in-out;
     }
-    .search-bar:focus { border-color: #ffff55; }
+
+    @keyframes splashPulse {
+      from { transform: rotate(-4deg) scale(0.97); }
+      to { transform: rotate(-4deg) scale(1.04); }
+    }
+
+    /* Barre de contrôle & Compteur dynamique */
+    .launcher-toolbar {
+      width: min(1060px, 95vw);
+      background: rgba(0, 0, 0, 0.68);
+      border: 3px solid #111111;
+      box-shadow: inset 2px 2px 0 #484848, inset -2px -2px 0 #1f1f1f;
+      padding: 14px 18px;
+      margin: 10px 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .counter-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: #e0e0e0;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .counter-number {
+      background: #3a5f32;
+      color: #80ff20;
+      border: 2px solid #000;
+      padding: 6px 10px;
+      font-size: 13px;
+      box-shadow: inset 1px 1px 0 #68a35b;
+    }
+
+    .repo-status {
+      font-family: var(--mc-font-lg);
+      font-size: 19px;
+      color: #aaaaaa;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Boutons style Minecraft */
+    .mc-btn {
+      font-family: var(--mc-font);
+      font-size: 10px;
+      color: #e0e0e0;
+      text-shadow: 2px 2px 0 #383838;
+      background-color: var(--mc-btn-bg);
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(0,0,0,0.16) 100%);
+      border: 2px solid #000000;
+      box-shadow:
+        inset 2px 2px 0 var(--mc-btn-border-light),
+        inset -2px -2px 0 var(--mc-btn-border-dark);
+      padding: 10px 14px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .mc-btn:hover:not(:disabled) {
+      background-color: var(--mc-btn-hover);
+      color: #ffffa0;
+      box-shadow:
+        inset 2px 2px 0 #bdc6ff,
+        inset -2px -2px 0 #485073;
+    }
+
+    .mc-btn:active:not(:disabled) {
+      box-shadow:
+        inset 2px 2px 0 var(--mc-btn-border-dark),
+        inset -2px -2px 0 var(--mc-btn-border-light);
+    }
+
+    /* Conteneur principal des catégories */
+    main {
+      width: min(1060px, 95vw);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding-bottom: 40px;
+    }
+
+    /* Panneau de configuration manuel si ouvert en local (file://) */
+    #repo-config-box {
+      display: none;
+      background: rgba(25, 20, 15, 0.92);
+      border: 3px solid #d97a54;
+      padding: 16px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .config-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mc-input {
+      flex: 1;
+      min-width: 180px;
+      background: #000000;
+      border: 2px solid #a0a0a0;
+      color: #ffffff;
+      font-family: var(--mc-font);
+      font-size: 11px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    /* Section d'une catégorie de versions */
     .category-section {
-      background: rgba(0, 0, 0, 0.62); border-top: 3px solid #111; border-bottom: 3px solid #555; padding: 16px;
-      display: flex; flex-direction: column; gap: 10px;
+      background: rgba(0, 0, 0, 0.58);
+      border: 3px solid #141414;
+      box-shadow: inset 2px 2px 0 #3d3d3d;
+      padding: 16px;
     }
-    .category-title { font-size: 13px; color: #ffff55; text-shadow: 2px 2px 0 #000; border-bottom: 2px dashed #444; padding-bottom: 6px; margin: 0; }
-    .version-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #333333;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .category-title {
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .cat-dot {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border: 2px solid #000;
+    }
+
+    .category-count {
+      font-size: 10px;
+      color: #b0b0b0;
+      background: #1b1b1b;
+      padding: 4px 8px;
+      border: 1px solid #444;
+    }
+
+    /* Grille des cartes de versions */
+    .versions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
     .version-card {
-      background: rgba(32, 32, 32, 0.88); border: 2px solid #3c3c3c; padding: 12px;
-      display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #fff; transition: all 0.1s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #ffffff;
+      background: #363636;
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(0,0,0,0.18) 100%);
+      border: 2px solid #000000;
+      box-shadow: inset 2px 2px 0 #666666, inset -2px -2px 0 #222222;
+      padding: 12px;
+      transition: transform 0.06s, background-color 0.08s;
+      cursor: pointer;
     }
-    .version-card:hover { border-color: #fff; background: rgba(55, 65, 82, 0.95); transform: translateY(-2px); }
-    .version-name { font-size: 12px; color: #fff; text-shadow: 1px 1px 0 #000; }
-    .version-file { font-size: 9px; color: #9a9a9a; font-family: var(--mc-font-lg); }
-    .info-box { background: rgba(40, 40, 100, 0.8); border: 2px solid #5555ff; padding: 12px; font-size: 10px; color: #ccccff; line-height: 1.6; }
-    .stats-footer { text-align: center; font-size: 10px; color: #ccc; text-shadow: 1px 1px 0 #000; margin-top: 10px; }
+
+    .version-card:hover {
+      background-color: #4c5875;
+      box-shadow: inset 2px 2px 0 #9db0e0, inset -2px -2px 0 #2a3245;
+      transform: translateY(-2px);
+    }
+
+    .version-card:active {
+      transform: translateY(0);
+    }
+
+    /* Icône bloc 2D style Minecraft */
+    .block-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border: 2px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .icon-alpha {
+      background: linear-gradient(180deg, #b85d3b 0%, #b85d3b 35%, #6e3723 36%, #4f2618 100%);
+    }
+    .icon-beta {
+      background: linear-gradient(180deg, #4b89c9 0%, #4b89c9 35%, #376696 36%, #26486b 100%);
+    }
+    .icon-release {
+      background: linear-gradient(180deg, #5d9b42 0%, #5d9b42 35%, #79553a 36%, #593d28 100%);
+    }
+    .icon-other {
+      background: linear-gradient(180deg, #8b4ec2 0%, #8b4ec2 35%, #3b2254 36%, #261538 100%);
+    }
+
+    .version-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .version-name {
+      font-size: 12px;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #1a1a1a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .version-card:hover .version-name {
+      color: #ffff88;
+    }
+
+    .version-meta {
+      font-family: var(--mc-font-lg);
+      font-size: 17px;
+      color: #bbbbbb;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* États vide / chargement */
+    .empty-state {
+      text-align: center;
+      padding: 42px 16px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 2px dashed #555555;
+      color: #bbbbbb;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    footer {
+      width: 100%;
+      padding: 14px 18px;
+      text-align: center;
+      font-size: 9px;
+      color: #888888;
+      text-shadow: 1px 1px 0 #000;
+    }
   </style>
 </head>
 <body>
-  <div class="mc-panorama-bg">
-    <div class="mc-logo-wrap">
-      <h1 class="mc-logo">VOXELPRIME</h1>
-      <div class="mc-subtitle">LANCEUR OFFICIEL DE VERSIONS</div>
+
+  <header>
+    <h1 class="mc-logo">VOXELPRIME</h1>
+    <div class="mc-subtitle">LANCEUR OFFICIEL &bull; ARCHIVES DES VERSIONS</div>
+    <div class="mc-splash" id="splash-text">Détection GitHub Temps Réel !</div>
+  </header>
+
+  <!-- Barre de statut et compteur automatique -->
+  <div class="launcher-toolbar">
+    <div class="counter-badge">
+      <span>VERSIONS DÉTECTÉES :</span>
+      <span class="counter-number" id="total-versions-count">0</span>
     </div>
-    <div class="launcher-container">
-      <input type="text" id="search-input" class="search-bar" placeholder="Rechercher une version (ex: Alpha, Bêta)..." oninput="filterVersions()" />
-      <div id="versions-wrapper" style="display: flex; flex-direction: column; gap: 16px;"></div>
-      <div class="stats-footer" id="stats-counter">Chargement...</div>
+
+    <div class="repo-status" id="repo-status-text">Analyse du dépôt GitHub en cours...</div>
+
+    <div class="toolbar-actions">
+      <button class="mc-btn" onclick="refreshVersions(true)" title="Forcer la synchronisation avec GitHub">Actualiser</button>
+      <button class="mc-btn" onclick="toggleConfigBox()" title="Configurer le dépôt GitHub">Dépôt</button>
     </div>
   </div>
 
+  <main>
+    <!-- Configuration de secours si ouvert hors GitHub Pages (ex: en local file://) -->
+    <div id="repo-config-box">
+      <div style="font-size: 10px; color: #ffff77; line-height: 1.6;">
+        Configuration du dépôt GitHub source (détecté automatiquement sur GitHub Pages) :
+      </div>
+      <div class="config-row">
+        <input type="text" id="cfg-owner" class="mc-input" placeholder="Propriétaire GitHub (ex: mon-pseudo)" />
+        <input type="text" id="cfg-repo" class="mc-input" placeholder="Nom du dépôt (ex: voxelprime)" />
+        <button class="mc-btn" style="background-color: #46783d;" onclick="saveManualRepo()">Enregistrer &amp; Scanner</button>
+      </div>
+    </div>
+
+    <!-- Conteneur dynamique où sont injectées les catégories détectées -->
+    <div id="versions-container"></div>
+  </main>
+
+  <footer>
+    VoxelPrime Launcher &bull; Synchronisé automatiquement avec l'arbre des fichiers du dépôt GitHub
+  </footer>
+
   <script>
-    // =========================================================================
-    // LISTE DES FICHIERS DE VERSIONS DU DÉPÔT
-    // C'est ici que le lanceur pioche les données pour construire l'interface.
-    // Dès que vous ajoutez un fichier HTML dans votre dépôt (ex: "2_3_Beta 3.html"), 
-    // ajoutez-le simplement dans cette liste ci-dessous.
-    // =========================================================================
-    const gameFiles = [
-      "1_1_Alpha 1.html",
-      "1_2_Alpha 2.html",
-      "2_1_Beta 1.html",
-      "2_2_Beta 2.html",
-      "3_1_Version 1.html",
-      "4_1_Extension Custom.html"
-    ];
+    /*************************************************************************
+     * CONFIGURATION ET DÉTECTION AUTOMATIQUE DU DÉPÔT GITHUB
+     *************************************************************************/
+    const STORAGE_REPO_KEY = "voxelprime_launcher_repo_cfg";
 
-    let allVersionsData = [];
+    // Expression régulière stricte correspondant à :
+    // [NUMÉRO DE VERSION]_[NUMÉRO DE CATÉGORIE]_[NOM DE LA VERSION].html
+    const VERSION_FILE_REGEX = /^(\d+)_(\d+)_(.+)\.html$/i;
 
-    function initLauncher() {
-      const regex = /^(\d+)_(\d+)_(.+)\.html$/i;
-      allVersionsData = [];
+    /**
+     * Déduit automatiquement le propriétaire (owner) et le nom du dépôt (repo)
+     * depuis l'URL GitHub Pages (ex: https://pseudo.github.io/mon-jeu/)
+     * ou depuis les paramètres d'URL (?owner=...&repo=...) ou le stockage local.
+     */
+    function detectGitHubRepository() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("owner") && params.get("repo")) {
+        return { owner: params.get("owner").trim(), repo: params.get("repo").trim() };
+      }
 
-      gameFiles.forEach(fileName => {
-        if (fileName.toLowerCase() === 'index.html') return;
+      const host = window.location.hostname.toLowerCase();
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
 
-        const match = fileName.match(regex);
-        if (match) {
-          const catNum = parseInt(match[1], 10);
-          const subNum = parseInt(match[2], 10);
-          const rawTitle = match[3].replace(/[_]/g, ' ');
+      // Cas standard GitHub Pages : <owner>.github.io/<repo>/...
+      if (host.endsWith(".github.io")) {
+        const owner = host.replace(".github.io", "");
+        const repo = pathParts.length > 0 ? pathParts[0] : `${owner}.github.io`;
+        return { owner, repo };
+      }
 
-          // Classification dynamique selon le premier chiffre
-          let categoryLabel = "Autres versions";
-          if (catNum === 1) categoryLabel = "Versions Alpha";
-          else if (catNum === 2) categoryLabel = "Versions Bêta";
-          else if (catNum === 3) categoryLabel = "Versions Classiques";
-          else categoryLabel = `Versions Catégorie ${catNum}`;
-
-          allVersionsData.push({
-            catNum,
-            subNum,
-            categoryLabel,
-            displayName: rawTitle,
-            fileName: fileName,
-            searchKey: (rawTitle + " " + fileName).toLowerCase()
-          });
+      // Repli sur configuration sauvegardée manuellement (utile lors de tests en local)
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_REPO_KEY) || "null");
+        if (saved && saved.owner && saved.repo) {
+          return saved;
         }
-      });
+      } catch (e) {}
 
-      // Tri automatique par catégorie, puis par sous-version
-      allVersionsData.sort((a, b) => {
-        if (a.catNum !== b.catNum) return a.catNum - b.catNum;
-        return a.subNum - b.subNum;
-      });
-
-      renderVersions(allVersionsData);
+      return null;
     }
 
-    function renderVersions(versions) {
-      const wrapper = document.getElementById('versions-wrapper');
-      const counter = document.getElementById('stats-counter');
-      wrapper.innerHTML = '';
-
-      if (versions.length === 0) {
-        wrapper.innerHTML = `<div class="info-box" style="background: rgba(120,20,20,0.8); border-color:#ff5555;">Aucune version valide trouvée.</div>`;
-        counter.textContent = "0 version active";
-        return;
+    function toggleConfigBox(forceState) {
+      const box = document.getElementById("repo-config-box");
+      const show = typeof forceState === "boolean" ? forceState : box.style.display !== "flex";
+      box.style.display = show ? "flex" : "none";
+      if (show) {
+        const current = detectGitHubRepository();
+        if (current) {
+          document.getElementById("cfg-owner").value = current.owner;
+          document.getElementById("cfg-repo").value = current.repo;
+        }
       }
+    }
 
-      // Grouper par catégorie
-      const groups = {};
-      versions.forEach(v => {
-        if (!groups[v.categoryLabel]) groups[v.categoryLabel] = [];
-        groups[v.categoryLabel].push(v);
-      });
+    function saveManualRepo() {
+      const owner = document.getElementById("cfg-owner").value.trim();
+      const repo = document.getElementById("cfg-repo").value.trim();
+      if (!owner || !repo) return;
+      localStorage.setItem(STORAGE_REPO_KEY, JSON.stringify({ owner, repo }));
+      toggleConfigBox(false);
+      refreshVersions(true);
+    }
 
-      // Affichage des sections
-      for (const [catName, list] of Object.entries(groups)) {
-        const section = document.createElement('div');
-        section.className = 'category-section';
+    /*************************************************************************
+     * ANALYSE ABSOLUE DE L'ARBRE GITHUB (API GIT TREES RECURSIVE)
+     *************************************************************************/
+    async function fetchAllRepoFiles(owner, repo) {
+      // 1. Récupération des infos du dépôt pour connaître la branche par défaut (main, master, etc.)
+      const repoApiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+      const repoResp = await fetch(repoApiUrl, { cache: "no-store" });
+      if (!repoResp.ok) {
+        throw new Error(`Dépôt introuvable ou limite API atteinte (HTTP ${repoResp.status})`);
+      }
+      const repoData = await repoResp.json();
+      const defaultBranch = repoData.default_branch || "main";
 
-        let gridHtml = `<h2 class="category-title">${catName} (${list.length})</h2><div class="version-grid">`;
-        list.forEach(v => {
-          gridHtml += `
-            <a class="version-card" href="${encodeURIComponent(v.fileName)}">
-              <div class="version-name">${escapeHtml(v.displayName)}</div>
-              <div class="version-file">${escapeHtml(v.fileName)}</div>
-            </a>
-          `;
+      // 2. Récupération récursive de l'intégralité des fichiers du dépôt
+      const treeUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(defaultBranch)}?recursive=1`;
+      const treeResp = await fetch(treeUrl, { cache: "no-store" });
+      if (!treeResp.ok) {
+        throw new Error(`Impossible de lire l'arborescence du dépôt (HTTP ${treeResp.status})`);
+      }
+      const treeData = await treeResp.json();
+      return Array.isArray(treeData.tree) ? treeData.tree : [];
+    }
+
+    /**
+     * Filtre, extrait et trie strictement les fichiers HTML respectant :
+     * [NUMÉRO DE VERSION]_[NUMÉRO DE CATÉGORIE]_[NOM DE LA VERSION].html
+     */
+    function parseAndSortVersions(treeItems) {
+      const detected = [];
+      const currentPageName = window.location.pathname.split("/").pop().toLowerCase();
+
+      for (const item of treeItems) {
+        if (item.type !== "blob" || !item.path) continue;
+
+        // Extraire le nom du fichier (qu'il soit à la racine ou dans un sous-dossier)
+        const fileName = item.path.split("/").pop();
+        if (fileName.toLowerCase() === currentPageName) continue;
+
+        const match = fileName.match(VERSION_FILE_REGEX);
+        if (!match) continue;
+
+        const primaryNum = parseInt(match[1], 10);   // 1_, 2_, 3_, 4_...
+        const secondaryNum = parseInt(match[2], 10); // _1_, _2_, _3_...
+        const displayName = match[3].trim();         // Nom sans le préfixe numérique ni .html
+
+        detected.push({
+          primaryNum,
+          secondaryNum,
+          displayName,
+          fileName,
+          repoPath: item.path
         });
-        gridHtml += `</div>`;
-        section.innerHTML = gridHtml;
-        wrapper.appendChild(section);
       }
 
-      counter.textContent = `${versions.length} version${versions.length > 1 ? 's' : ''} disponible${versions.length > 1 ? 's' : ''}`;
+      // Tri automatique : d'abord par numéro de préfixe, puis par numéro de suffixe
+      detected.sort((a, b) => {
+        if (a.primaryNum !== b.primaryNum) {
+          return a.primaryNum - b.primaryNum;
+        }
+        if (a.secondaryNum !== b.secondaryNum) {
+          return a.secondaryNum - b.secondaryNum;
+        }
+        return a.displayName.localeCompare(b.displayName, "fr", { numeric: true });
+      });
+
+      return detected;
     }
 
-    function filterVersions() {
-      const query = document.getElementById('search-input').value.toLowerCase().trim();
-      if (!query) {
-        renderVersions(allVersionsData);
-        return;
+    /*************************************************************************
+     * CLASSIFICATION & RENDU VISUEL STYLE VOXELPRIME
+     *************************************************************************/
+    function getCategoryMetadata(primaryNum) {
+      if (primaryNum === 1) {
+        return {
+          title: "Versions Alpha",
+          tag: "ALPHA",
+          color: "var(--mc-alpha)",
+          iconClass: "icon-alpha"
+        };
       }
-      const filtered = allVersionsData.filter(v => v.searchKey.includes(query));
-      renderVersions(filtered);
+      if (primaryNum === 2) {
+        return {
+          title: "Versions Bêta",
+          tag: "BÊTA",
+          color: "var(--mc-beta)",
+          iconClass: "icon-beta"
+        };
+      }
+      if (primaryNum === 3) {
+        return {
+          title: "Versions Classiques",
+          tag: "RELEASE",
+          color: "var(--mc-release)",
+          iconClass: "icon-release"
+        };
+      }
+      // 4_, 5_, 6_, etc. sans limite supérieure
+      return {
+        title: `Versions Catégorie ${primaryNum}`,
+        tag: `V${primaryNum}`,
+        color: "var(--mc-other)",
+        iconClass: "icon-other"
+      };
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
-    window.onload = initLauncher;
+    function renderLauncherUI(versions) {
+      const container = document.getElementById("versions-container");
+      const totalBadge = document.getElementById("total-versions-count");
+
+      // Mise à jour automatique du compteur global
+      totalBadge.textContent = String(versions.length);
+      container.innerHTML = "";
+
+      // Règle stricte : aucune version fictive si aucun fichier détecté
+      if (versions.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            Aucune version détectée dans ce dépôt GitHub.<br/>
+            Ajoutez des fichiers nommés sous la forme <span style="color:#ffff77;">1_1_Alpha 1.html</span> pour les voir apparaître ici automatiquement.
+          </div>
+        `;
+        return;
+      }
+
+      // Regroupement dynamique par premier chiffre (1_, 2_, 3_, 4_...) sans limite supérieure
+      const groups = new Map();
+      for (const v of versions) {
+        if (!groups.has(v.primaryNum)) {
+          groups.set(v.primaryNum, []);
+        }
+        groups.get(v.primaryNum).push(v);
+      }
+
+      // Parcours des groupes déjà triés par primaryNum croissant
+      for (const [primaryNum, items] of groups.entries()) {
+        const meta = getCategoryMetadata(primaryNum);
+
+        const section = document.createElement("section");
+        section.className = "category-section";
+
+        const cardsHtml = items.map(v => {
+          // Encodage propre de chaque segment du chemin pour supporter les espaces et accents
+          const encodedHref = v.repoPath
+            .split("/")
+            .map(segment => encodeURIComponent(segment))
+            .join("/");
+
+          return `
+            <a class="version-card" href="${encodedHref}" title="Lancer ${escapeHtml(v.displayName)}">
+              <div class="block-icon ${meta.iconClass}">${v.primaryNum}.${v.secondaryNum}</div>
+              <div class="version-info">
+                <div class="version-name">${escapeHtml(v.displayName)}</div>
+                <div class="version-meta">
+                  <span>${meta.tag} #${v.secondaryNum}</span>
+                  <span style="color:#80ff20;">JOUER &#9654;</span>
+                </div>
+              </div>
+            </a>
+          `;
+        }).join("");
+
+        section.innerHTML = `
+          <div class="category-header">
+            <div class="category-title" style="color: ${meta.color};">
+              <span class="cat-dot" style="background: ${meta.color};"></span>
+              <span>${escapeHtml(meta.title)}</span>
+            </div>
+            <div class="category-count">${items.length} fichier${items.length > 1 ? "s" : ""}</div>
+          </div>
+          <div class="versions-grid">
+            ${cardsHtml}
+          </div>
+        `;
+
+        container.appendChild(section);
+      }
+    }
+
+    /*************************************************************************
+     * BOUCLE DE SYNCHRONISATION AUTOMATIQUE
+     *************************************************************************/
+    let lastSignature = "";
+
+    async function refreshVersions(manualTrigger = false) {
+      const statusEl = document.getElementById("repo-status-text");
+      const repoInfo = detectGitHubRepository();
+
+      if (!repoInfo) {
+        statusEl.textContent = "Dépôt GitHub non détecté automatiquement.";
+        statusEl.style.color = "#ffaa55";
+        toggleConfigBox(true);
+        renderLauncherUI([]);
+        return;
+      }
+
+      if (manualTrigger) {
+        statusEl.textContent = `Synchronisation avec ${repoInfo.owner}/${repoInfo.repo}...`;
+        statusEl.style.color = "#ffff77";
+      }
+
+      try {
+        const treeItems = await fetchAllRepoFiles(repoInfo.owner, repoInfo.repo);
+        const versions = parseAndSortVersions(treeItems);
+
+        // Signature unique permettant de ne ré-afficher que si un fichier a été ajouté/supprimé
+        const signature = versions.map(v => `${v.repoPath}`).join("|");
+        if (signature !== lastSignature || manualTrigger) {
+          lastSignature = signature;
+          renderLauncherUI(versions);
+        }
+
+        const nowStr = new Date().toLocaleTimeString("fr-FR");
+        statusEl.textContent = `Dépôt : ${repoInfo.owner}/${repoInfo.repo} (Synchronisé à ${nowStr})`;
+        statusEl.style.color = "#80ff20";
+      } catch (err) {
+        console.error("Erreur lors du scan GitHub :", err);
+        statusEl.textContent = `Erreur : ${err.message}`;
+        statusEl.style.color = "#ff6666";
+      }
+    }
+
+    // Phrases splash style Minecraft
+    const SPLASHES = [
+      "Détection 100% Automatique !",
+      "Toutes les versions au même endroit !",
+      "Synchronisé avec GitHub !",
+      "Zéro configuration manuelle !"
+    ];
+    document.getElementById("splash-text").textContent =
+      SPLASHES[Math.floor(Math.random() * SPLASHES.length)];
+
+    // Démarrage initial + vérification automatique toutes les 30 secondes
+    window.addEventListener("DOMContentLoaded", () => {
+      refreshVersions(true);
+      setInterval(() => refreshVersions(false), 30000);
+    });
   </script>
 </body>
 </html>
