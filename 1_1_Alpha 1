@@ -808,7 +808,7 @@
     </div>
 
     <div style="width: 100%; display: flex; justify-content: space-between; font-size: 9px; color: #cccccc; text-shadow: 1px 1px 0 #000;">
-      <span>VoxelPrime 1.21.4 (WebGL)</span>
+      <span>VoxelPrime 26.12.02.Alpha (WebGL)</span>
       <span id="active-pack-badge">Pack: Défaut Naturel 16x16</span>
     </div>
   </div>
