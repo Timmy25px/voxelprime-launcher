@@ -3125,7 +3125,7 @@
       const biome = worldGen.getBiomeAt(wx, wz);
 
       document.getElementById("f3-left").innerHTML = `
-        <div><span class="f3-line">VoxelPrime 1.21.4 (300k &times; 300k)</span></div>
+        <div><span class="f3-line">VoxelPrime 26.12.03.00 (300k &times; 300k)</span></div>
         <div><span class="f3-line">${currentFps} fps | Chunks actifs: ${state.chunks.size} (Rayon: ${state.settings.renderDistance})</span></div>
         <div><span class="f3-line">XYZ: ${p.x.toFixed(2)} / ${p.y.toFixed(2)} / ${p.z.toFixed(2)}</span></div>
         <div><span class="f3-line">Bloc: ${wx} ${wy} ${wz} | Chunk: ${cx} ${cz}</span></div>
