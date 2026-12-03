@@ -4,16 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VoxelPrime — Édition Java/Web 300k</title>
-  <!-- Police pixelisée authentique style Minecraft -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <!-- Three.js r128 via CDN fiable -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- Chargement des fichiers externes du dépôt GitHub -->
-  <script src="./blocks.js"></script>
-  <script src="./items.js"></script>
-  <script src="./entities.js"></script>
+  <!-- Chargement optionnel initial s'ils sont présents -->
+  <script src="./blocks.js" onerror="console.log('blocks.js optionnel non trouvé en statique')"></script>
+  <script src="./items.js" onerror="console.log('items.js optionnel non trouvé en statique')"></script>
+  <script src="./entities.js" onerror="console.log('entities.js optionnel non trouvé en statique')"></script>
   <style>
     :root {
       --mc-font: 'Press Start 2P', 'VT323', monospace;
@@ -64,7 +62,6 @@
       height: 100%;
     }
 
-    /* Fond panoramique animé style Minecraft */
     .mc-panorama-bg {
       position: fixed;
       inset: 0;
@@ -123,6 +120,12 @@
       font-size: clamp(9px, 1.5vw, 13px);
       transform: rotate(-8deg);
       margin-top: 10px;
+      animation: splashPulse 0.65s infinite alternate ease-in-out;
+    }
+
+    @keyframes splashPulse {
+      from { transform: rotate(-8deg) scale(0.96); }
+      to { transform: rotate(-8deg) scale(1.06); }
     }
 
     .mc-btn {
@@ -139,12 +142,22 @@
       padding: 13px 18px;
       cursor: pointer;
       text-align: center;
+      transition: background-color 0.08s;
       outline: none;
     }
 
     .mc-btn:hover:not(:disabled) {
       background-color: var(--mc-btn-hover);
       color: #ffffa0;
+      box-shadow:
+        inset 2px 2px 0 #bdc6ff,
+        inset -2px -2px 0 #485073;
+    }
+
+    .mc-btn:active:not(:disabled) {
+      box-shadow:
+        inset 2px 2px 0 var(--mc-btn-border-dark),
+        inset -2px -2px 0 var(--mc-btn-border-light);
     }
 
     .mc-btn:disabled {
@@ -156,10 +169,15 @@
     .mc-btn-danger:hover:not(:disabled) {
       background-color: #9e4242;
       color: #ffdddd;
+      box-shadow: inset 2px 2px 0 #e07a7a, inset -2px -2px 0 #591d1d;
     }
 
     .mc-btn-success {
       background-color: #46783d;
+    }
+    .mc-btn-success:hover:not(:disabled) {
+      background-color: #56964b;
+      color: #eaffd0;
     }
 
     .mc-menu-stack {
@@ -233,12 +251,13 @@
       height: 56px;
       flex-shrink: 0;
       border: 2px solid #000;
-      background: #5d9b42;
+      background: linear-gradient(180deg, #5d9b42 0%, #5d9b42 32%, #79553a 33%, #63442d 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 10px;
       color: #fff;
+      text-shadow: 1px 1px 0 #000;
     }
 
     .mc-world-meta {
@@ -250,6 +269,9 @@
     .mc-world-name {
       font-size: 13px;
       color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .mc-world-sub {
@@ -266,6 +288,10 @@
       font-size: 12px;
       padding: 11px 12px;
       outline: none;
+    }
+
+    .mc-input:focus {
+      border-color: #ffffff;
     }
 
     .mc-form-grid {
@@ -291,6 +317,13 @@
     .mc-label {
       font-size: 10px;
       color: #cccccc;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    input[type="range"].mc-range {
+      width: 100%;
+      accent-color: #8fa3d4;
+      cursor: pointer;
     }
 
     #hud {
@@ -332,12 +365,50 @@
       width: min(504px, 96vw);
     }
 
+    #status-bars {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 2px;
+    }
+
+    #xp-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: #1a2417;
+      border: 2px solid #000000;
+      position: relative;
+    }
+
+    #xp-bar-fill {
+      height: 100%;
+      width: 35%;
+      background: #80ff20;
+    }
+
+    #xp-level {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      color: #80ff20;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+    }
+
     #hotbar {
       display: grid;
       grid-template-columns: repeat(9, 1fr);
       width: 100%;
       background: rgba(24, 24, 24, 0.84);
       border: 3px solid #1b1b1b;
+      box-shadow: inset 0 0 0 2px #585858;
     }
 
     .hotbar-slot {
@@ -352,6 +423,7 @@
 
     .hotbar-slot.active {
       border: 3px solid #ffffff;
+      box-shadow: inset 0 0 0 2px #1a1a1a;
       background: rgba(255, 255, 255, 0.16);
       z-index: 2;
     }
@@ -362,7 +434,20 @@
       right: 3px;
       font-size: 9px;
       color: #ffffff;
-      text-shadow: 1px 1px 0 #000;
+      text-shadow: 1px 1px 0 #000000;
+    }
+
+    #held-item-label {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #000000;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      white-space: nowrap;
     }
 
     #f3-overlay {
@@ -374,6 +459,7 @@
       justify-content: space-between;
       font-family: var(--mc-font-lg);
       font-size: 19px;
+      line-height: 1.15;
       color: #f0f0f0;
       pointer-events: none;
       z-index: 7;
@@ -384,6 +470,72 @@
       padding: 1px 6px;
       margin-bottom: 2px;
       display: inline-block;
+    }
+
+    .f3-col-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    #chat-box {
+      position: fixed;
+      left: 10px;
+      bottom: 92px;
+      width: min(560px, 92vw);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    #chat-messages {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-family: var(--mc-font-lg);
+      font-size: 20px;
+      line-height: 1.15;
+    }
+
+    .chat-msg {
+      background: rgba(0, 0, 0, 0.56);
+      padding: 3px 8px;
+      color: #ffffff;
+      text-shadow: 1px 1px 0 #000;
+      word-break: break-word;
+    }
+
+    #chat-input-wrap {
+      display: none;
+      pointer-events: auto;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    #chat-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.84);
+      border: 2px solid #888;
+      color: #ffffff;
+      font-family: var(--mc-font-lg);
+      font-size: 21px;
+      padding: 5px 8px;
+      outline: none;
+    }
+
+    #chat-autocomplete {
+      background: rgba(15, 15, 20, 0.92);
+      border: 1px solid #555;
+      font-family: var(--mc-font-lg);
+      font-size: 18px;
+      color: #ffff77;
+      padding: 4px 8px;
+      display: none;
     }
 
     #inventory-screen {
@@ -400,11 +552,21 @@
     .mc-inv-window {
       background: var(--mc-panel-bg);
       border: 3px solid #000000;
+      box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #555555;
       padding: 16px;
       width: min(640px, 96vw);
       max-height: 90vh;
       overflow-y: auto;
       color: #3f3f3f;
+    }
+
+    .mc-inv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #2b2b2b;
     }
 
     .mc-inv-grid {
@@ -416,12 +578,102 @@
     .mc-inv-slot {
       aspect-ratio: 1 / 1;
       background: var(--mc-slot-bg);
-      border: 2px solid #373737;
+      border-top: 2px solid #373737;
+      border-left: 2px solid #373737;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       position: relative;
+    }
+
+    .mc-inv-slot:hover {
+      background: #a5a5a5;
+    }
+
+    .craft-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      padding: 10px;
+      background: #b5b5b5;
+      border: 2px solid #7a7a7a;
+    }
+
+    .craft-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 42px);
+      gap: 4px;
+    }
+
+    #damage-flash {
+      position: fixed;
+      inset: 0;
+      background: rgba(210, 20, 20, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+      z-index: 6;
+    }
+
+    #death-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(135, 15, 15, 0.72);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    #mining-bar-wrap {
+      position: fixed;
+      top: calc(50% + 22px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 6px;
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid #fff;
+      display: none;
+      z-index: 6;
+    }
+
+    #mining-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffdd44;
+    }
+
+    #mod-widgets-layer {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      padding: 3px 6px;
+      font-size: 8px;
+      background: #3a5f32;
+      color: #d8ffd0;
+      border: 1px solid #1b3016;
+    }
+
+    @media (max-width: 640px) {
+      .mc-form-grid { grid-template-columns: 1fr; }
+      .mc-menu-row { grid-template-columns: 1fr; }
     }
   </style>
   <style id="active-resource-pack-style"></style>
@@ -429,30 +681,69 @@
 <body>
 
   <div id="game-container"></div>
-  <div id="damage-flash" style="position:fixed;inset:0;background:rgba(210,20,20,0.35);pointer-events:none;opacity:0;transition:opacity 0.25s;z-index:6;"></div>
-  <div id="mod-widgets-layer" style="position:fixed;top:10px;right:10px;z-index:8;"></div>
+  <div id="damage-flash"></div>
+  <div id="mod-widgets-layer"></div>
 
   <!-- HUD EN JEU -->
   <div id="hud">
     <div id="crosshair"></div>
+    <div id="mining-bar-wrap"><div id="mining-bar-fill"></div></div>
+    <div id="held-item-label">Bloc d'herbe</div>
+
     <div id="f3-overlay">
       <div class="f3-col-left" id="f3-left"></div>
       <div class="f3-col-right" id="f3-right"></div>
     </div>
+
+    <div id="chat-box">
+      <div id="chat-messages"></div>
+      <div id="chat-input-wrap">
+        <div id="chat-autocomplete"></div>
+        <input type="text" id="chat-input" placeholder="Appuyez sur Entrée pour envoyer (ex: /help, /tp, /biome)..." autocomplete="off" />
+      </div>
+    </div>
+
     <div id="bottom-hud">
+      <div id="status-bars">
+        <div class="stat-row" id="hearts-row"></div>
+        <div class="stat-row" id="hunger-row"></div>
+      </div>
+      <div id="xp-bar-wrap">
+        <div id="xp-bar-fill"></div>
+        <div id="xp-level">7</div>
+      </div>
       <div id="hotbar"></div>
     </div>
   </div>
 
-  <!-- INVENTAIRE (SAC VIDE AU DÉBUT) -->
+  <!-- INVENTAIRE (SAC VIDE AU DÉBUT) & CATALOGUE CRÉATIF (Touche E) -->
   <div id="inventory-screen">
     <div class="mc-inv-window">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-size:12px;">
-        <span>Inventaire &amp; Catalogue Créatif (Sac Vide)</span>
+      <div class="mc-inv-header">
+        <span>Fabrication &amp; Inventaire</span>
         <button class="mc-btn" style="padding: 6px 10px; font-size: 9px;" onclick="toggleInventory(false)">Fermer [E]</button>
       </div>
-      <div style="font-size: 9px; color: #333; margin-bottom: 6px;">Catalogue Créatif (150 Blocs &amp; 70 Items) :</div>
-      <div class="mc-inv-grid" id="catalog-grid"></div>
+
+      <div class="craft-area">
+        <div class="craft-grid-2x2" id="craft-grid"></div>
+        <div style="font-size: 16px; color: #333;">&#10145;</div>
+        <div class="mc-inv-slot" id="craft-result" style="width: 46px; height: 46px;" title="Cliquer pour fabriquer"></div>
+        <div style="font-size: 9px; color: #333; line-height: 1.5; flex: 1;">
+          Recettes rapides :<br/>
+          • 1 Bûche &rarr; 4 Planches<br/>
+          • 4 Planches &rarr; Établi / Briques<br/>
+          • Charbon + Planche &rarr; 4 Torches<br/>
+          • 2 Sables + 2 Terres &rarr; TNT
+        </div>
+      </div>
+
+      <div style="font-size: 9px; color: #333; margin-bottom: 6px;">Inventaire / Sac (Vide au début — 27 emplacements) :</div>
+      <div class="mc-inv-grid" id="bag-grid" style="margin-bottom: 12px;"></div>
+
+      <div id="creative-catalog-section">
+        <div style="font-size: 9px; color: #333; margin-bottom: 6px;">Catalogue Créatif (150 Blocs &amp; 70 Items — Cliquer pour équiper dans l'emplacement actif) :</div>
+        <div class="mc-inv-grid" id="catalog-grid"></div>
+      </div>
     </div>
   </div>
 
@@ -473,13 +764,13 @@
       </div>
     </div>
 
-    <div style="width: 100%; display: flex; justify-content: space-between; font-size: 9px; color: #cccccc;">
-      <span>VoxelPrime 1.21.4 (WebGL)</span>
+    <div style="width: 100%; display: flex; justify-content: space-between; font-size: 9px; color: #cccccc; text-shadow: 1px 1px 0 #000;">
+      <span>VoxelPrime 26.12.03.00 (WebGL)</span>
       <span id="active-pack-badge">Pack: Défaut Naturel 16x16</span>
     </div>
   </div>
 
-  <!-- ÉCRAN SÉLECTION DES MONDES -->
+  <!-- ÉCRAN SÉLECTION DES MONDES SAUVEGARDÉS -->
   <div id="worlds-screen" class="mc-modal-overlay mc-dirt-bg">
     <h2 class="mc-screen-title">Sélectionner un monde</h2>
     <div class="mc-scroll-box" id="worlds-list"></div>
@@ -495,13 +786,25 @@
     </div>
   </div>
 
-  <!-- ÉCRAN CRÉATION DE MONDE -->
+  <!-- ÉCRAN CRÉATION D'UN NOUVEAU MONDE -->
   <div id="create-world-screen" class="mc-modal-overlay mc-dirt-bg">
     <h2 class="mc-screen-title">Créer un nouveau monde</h2>
     <div class="mc-form-grid">
       <div class="mc-field full">
-        <label class="mc-label">Nom du monde</label>
-        <input type="text" id="new-world-name" class="mc-input" value="Nouveau Monde" />
+        <label class="mc-label" for="new-world-name">Nom du monde</label>
+        <input type="text" id="new-world-name" class="mc-input" value="Nouveau Monde" maxlength="32" />
+      </div>
+      <div class="mc-field">
+        <label class="mc-label">Mode de jeu</label>
+        <button type="button" class="mc-btn" id="btn-cycle-gamemode" onclick="cycleNewWorldMode()">Mode : Survie</button>
+      </div>
+      <div class="mc-field">
+        <label class="mc-label">Type de monde</label>
+        <button type="button" class="mc-btn" id="btn-cycle-worldtype" onclick="cycleNewWorldType()">Type : Par défaut</button>
+      </div>
+      <div class="mc-field full">
+        <label class="mc-label" for="new-world-seed">Graine pour la génération (laisser vide pour aléatoire)</label>
+        <input type="text" id="new-world-seed" class="mc-input" placeholder="Ex: 4291847 ou VoxelPrime" />
       </div>
     </div>
     <div class="mc-menu-row" style="width: min(640px, 95vw);">
@@ -510,40 +813,138 @@
     </div>
   </div>
 
-  <!-- ÉCRAN OPTIONS -->
+  <!-- ÉCRAN OPTIONS / PARAMÈTRES COMPLETS -->
   <div id="settings-screen" class="mc-modal-overlay mc-dirt-bg">
     <h2 class="mc-screen-title">Options</h2>
-    <div style="width: 440px;"><button class="mc-btn" style="width: 100%;" onclick="closeSettingsScreen()">Terminé</button></div>
+    <div class="mc-form-grid">
+      <div class="mc-field">
+        <label class="mc-label" id="lbl-fov">Champ de vision (FOV) : 75°</label>
+        <input type="range" class="mc-range" id="opt-fov" min="50" max="110" value="75" oninput="updateSettingsUI()" />
+      </div>
+      <div class="mc-field">
+        <label class="mc-label" id="lbl-render">Distance d'affichage : 8 chunks</label>
+        <input type="range" class="mc-range" id="opt-render" min="4" max="14" value="8" oninput="updateSettingsUI()" />
+      </div>
+      <div class="mc-field">
+        <label class="mc-label" id="lbl-sens">Sensibilité souris : 100%</label>
+        <input type="range" class="mc-range" id="opt-sens" min="20" max="250" value="100" oninput="updateSettingsUI()" />
+      </div>
+      <div class="mc-field">
+        <label class="mc-label" id="lbl-vol">Volume sonore : 60%</label>
+        <input type="range" class="mc-range" id="opt-vol" min="0" max="100" value="60" oninput="updateSettingsUI()" />
+      </div>
+      <div class="mc-field">
+        <button type="button" class="mc-btn" id="btn-opt-ao" onclick="toggleAO()">Ombres douces (AO) : OUI</button>
+      </div>
+      <div class="mc-field">
+        <button type="button" class="mc-btn" id="btn-opt-clouds" onclick="toggleClouds()">Nuages 3D : OUI</button>
+      </div>
+    </div>
+    <div style="width: min(440px, 92vw);">
+      <button class="mc-btn" style="width: 100%;" onclick="closeSettingsScreen()">Terminé</button>
+    </div>
   </div>
 
-  <!-- ÉCRAN PACKS & MODS -->
+  <!-- ÉCRAN LECTEUR DE PACKS (.CSS) ET MODS (.HTML) -->
   <div id="packs-mods-screen" class="mc-modal-overlay mc-dirt-bg">
-    <h2 class="mc-screen-title">Packs &amp; Mods</h2>
-    <div class="mc-scroll-box"><div id="packs-mods-list"></div></div>
-    <div style="width: 440px;"><button class="mc-btn" style="width: 100%;" onclick="closeSubScreens()">Terminé</button></div>
+    <h2 class="mc-screen-title">Packs de Ressources (.css) &amp; Mods (.html)</h2>
+    <div class="mc-scroll-box">
+      <div style="font-size: 9px; color: #d0d0d0; line-height: 1.6; background: rgba(0,0,0,0.45); padding: 10px; border: 1px solid #555;">
+        Chargez des fichiers <strong style="color:#77ff77;">.css</strong> ou des fichiers <strong style="color:#77ccff;">.html</strong>. Vous pouvez aussi importer vos fichiers <strong style="color:#ffff77;">.js</strong> (blocks.js, items.js, entities.js) discrètement en cliquant n'importe où sur l'arrière-plan du menu.
+      </div>
+
+      <div class="mc-menu-row">
+        <label class="mc-btn" style="display:block;">
+          + Importer fichiers (.css / .html / .js)
+          <input type="file" id="input-pack-files" accept=".css,.html,.js" multiple style="display:none;" onchange="handleFileImport(this.files)" />
+        </label>
+        <label class="mc-btn" style="display:block;">
+          + Scanner un sous-dossier
+          <input type="file" id="input-pack-folder" webkitdirectory directory multiple style="display:none;" onchange="handleFileImport(this.files)" />
+        </label>
+      </div>
+
+      <div style="font-size: 10px; color: #ffff77; margin-top: 6px;">Packs, Mods &amp; Scripts disponibles :</div>
+      <div id="packs-mods-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+    </div>
+    <div style="width: min(440px, 92vw);">
+      <button class="mc-btn" style="width: 100%;" onclick="closeSubScreens()">Terminé</button>
+    </div>
   </div>
 
-  <!-- MENU PAUSE -->
+  <!-- MENU PAUSE EN JEU (ÉCHAP) -->
   <div id="pause-menu" class="mc-modal-overlay" style="background: rgba(0, 0, 0, 0.65);">
     <h2 class="mc-screen-title" style="margin-top: 40px;">Menu du jeu</h2>
     <div class="mc-menu-stack">
       <button class="mc-btn" onclick="resumeGame()">Reprendre la partie</button>
-      <button class="mc-btn mc-btn-danger" onclick="quitToTitle()">Sauvegarder et quitter</button>
+      <div class="mc-menu-row">
+        <button class="mc-btn" onclick="openSettingsScreen('pause')">Options...</button>
+        <button class="mc-btn" onclick="openPacksModsScreen()">Packs &amp; Mods</button>
+      </div>
+      <button class="mc-btn" onclick="saveCurrentWorld(true)">Sauvegarder la progression</button>
+      <button class="mc-btn mc-btn-danger" onclick="quitToTitle()">Sauvegarder et quitter vers l'écran titre</button>
     </div>
     <div></div>
   </div>
 
   <!-- ÉCRAN DE MORT -->
-  <div id="death-screen" style="position:fixed;inset:0;z-index:40;background:rgba(135,15,15,0.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;">
-    <h2 style="font-size: 26px; color: #fff;">Vous êtes mort !</h2>
-    <button class="mc-btn" onclick="respawnPlayer()">Réapparaître</button>
+  <div id="death-screen">
+    <h2 style="font-size: 26px; color: #ffffff; text-shadow: 3px 3px 0 #3f0000;">Vous êtes mort !</h2>
+    <div style="font-size: 11px; color: #ffcccc;">Score : <span id="death-score">0</span></div>
+    <div class="mc-menu-stack" style="margin: 0;">
+      <button class="mc-btn" onclick="respawnPlayer()">Réapparaître</button>
+      <button class="mc-btn mc-btn-danger" onclick="quitToTitle()">Écran titre</button>
+    </div>
   </div>
 
-  <!-- SCRIPT GLOBAL ET LOGIQUE DE JEU -->
   <script>
     /*************************************************************************
-     * 1. FUSION DES DONNÉES EXTERNES (blocks.js, items.js, entities.js)
+     * 0. SYSTÈME D'IMPORTATION DISCRÈTE DES .JS N'IMPORTE OÙ SUR L'ÉCRAN
      *************************************************************************/
+    const stealthJsInput = document.createElement('input');
+    stealthJsInput.type = 'file';
+    stealthJsInput.accept = '.js';
+    stealthJsInput.multiple = true;
+    stealthJsInput.style.display = 'none';
+    document.body.appendChild(stealthJsInput);
+
+    stealthJsInput.onchange = async (e) => {
+      const files = e.target.files;
+      if (!files || files.length === 0) return;
+      for (const file of files) {
+        if (!file.name.toLowerCase().endsWith('.js')) continue;
+        try {
+          const text = await file.text();
+          const s = document.createElement('script');
+          s.textContent = text;
+          document.head.appendChild(s);
+          console.log(`Script ${file.name} importé discrètement !`);
+        } catch (err) {
+          console.error(`Erreur import ${file.name}:`, err);
+        }
+      }
+      stealthJsInput.value = '';
+    };
+
+    // Déclenchement discret : clic sur l'arrière-plan du menu principal (hors boutons)
+    document.getElementById('main-menu').addEventListener('click', (e) => {
+      if (e.target.id === 'main-menu') {
+        stealthJsInput.click();
+      }
+    });
+
+    /*************************************************************************
+     * 1. CONSTANTES GLOBALES & FUSION AVEC LES FICHIERS EXTERNES
+     *************************************************************************/
+    const WORLD_HALF_SIZE = 150000;
+    const CHUNK_SIZE = 16;
+    const CHUNK_HEIGHT = 128;
+    const WATER_LEVEL = 42;
+    const GRAVITY = 28.0;
+    const JUMP_VELOCITY = 9.2;
+    const PLAYER_HEIGHT = 1.72;
+    const PLAYER_RADIUS = 0.32;
+
     const BLOCK = Object.assign({
       AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, COBBLESTONE: 4, SAND: 5, SANDSTONE: 6,
       TERRACOTTA: 7, RED_TERRACOTTA: 8, SNOW: 9, ICE: 10, WATER: 11, LAVA: 12,
@@ -555,50 +956,716 @@
     }, window.VP_BLOCKS_EXTRA ? window.VP_BLOCKS_EXTRA.BLOCK : {});
 
     const BLOCK_DEFS = Object.assign({
-      [BLOCK.GRASS]: { name: "Bloc d'herbe", solid: true, transparent: false, hardness: 0.6, tex: [0, 1, 2] },
+      [BLOCK.GRASS]: { name: "Bloc d'herbe", solid: true, transparent: false, hardness: 0.6, tex: [0, 1, 2], biomeTintTop: true, biomeTintSideOverlay: true },
       [BLOCK.DIRT]: { name: "Terre", solid: true, transparent: false, hardness: 0.5, tex: [2, 2, 2] },
       [BLOCK.STONE]: { name: "Roche", solid: true, transparent: false, hardness: 1.4, tex: [3, 3, 3] },
       [BLOCK.COBBLESTONE]: { name: "Pierres", solid: true, transparent: false, hardness: 1.5, tex: [4, 4, 4] },
       [BLOCK.SAND]: { name: "Sable", solid: true, transparent: false, hardness: 0.5, tex: [5, 5, 5] },
+      [BLOCK.SANDSTONE]: { name: "Grès", solid: true, transparent: false, hardness: 0.9, tex: [6, 6, 6] },
+      [BLOCK.TERRACOTTA]: { name: "Terre cuite ocre", solid: true, transparent: false, hardness: 1.1, tex: [7, 7, 7] },
+      [BLOCK.RED_TERRACOTTA]: { name: "Terre cuite rouge", solid: true, transparent: false, hardness: 1.1, tex: [8, 8, 8] },
+      [BLOCK.SNOW]: { name: "Bloc de neige", solid: true, transparent: false, hardness: 0.4, tex: [9, 9, 9] },
+      [BLOCK.ICE]: { name: "Glace compacte", solid: true, transparent: true, hardness: 0.5, tex: [10, 10, 10] },
       [BLOCK.WATER]: { name: "Eau", solid: false, liquid: true, transparent: true, hardness: 99, tex: [11, 11, 11] },
-      [BLOCK.BEDROCK]: { name: "Bedrock", solid: true, transparent: false, hardness: 999, tex: [32, 32, 32] }
+      [BLOCK.LAVA]: { name: "Lave", solid: false, liquid: true, transparent: false, emissive: true, hardness: 99, tex: [12, 12, 12] },
+      [BLOCK.OAK_LOG]: { name: "Bûche de chêne", solid: true, transparent: false, hardness: 1.1, tex: [14, 13, 14] },
+      [BLOCK.BIRCH_LOG]: { name: "Bûche de bouleau", solid: true, transparent: false, hardness: 1.1, tex: [14, 15, 14] },
+      [BLOCK.SPRUCE_LOG]: { name: "Bûche de sapin", solid: true, transparent: false, hardness: 1.1, tex: [14, 16, 14] },
+      [BLOCK.PLANKS]: { name: "Planches de chêne", solid: true, transparent: false, hardness: 0.9, tex: [17, 17, 17] },
+      [BLOCK.LEAVES]: { name: "Feuilles", solid: true, transparent: true, hardness: 0.25, tex: [18, 18, 18], biomeTintAll: true },
+      [BLOCK.COAL_ORE]: { name: "Minerai de charbon", solid: true, transparent: false, hardness: 1.8, tex: [19, 19, 19] },
+      [BLOCK.IRON_ORE]: { name: "Minerai de fer", solid: true, transparent: false, hardness: 2.0, tex: [20, 20, 20] },
+      [BLOCK.GOLD_ORE]: { name: "Minerai d'or", solid: true, transparent: false, hardness: 2.2, tex: [21, 21, 21] },
+      [BLOCK.DIAMOND_ORE]: { name: "Minerai de diamant", solid: true, transparent: false, hardness: 2.6, tex: [22, 22, 22] },
+      [BLOCK.EMERALD_ORE]: { name: "Minerai d'émeraude", solid: true, transparent: false, hardness: 2.6, tex: [23, 23, 23] },
+      [BLOCK.GLOWSTONE]: { name: "Pierre lumineuse", solid: true, transparent: false, emissive: true, hardness: 0.5, tex: [24, 24, 24] },
+      [BLOCK.OBSIDIAN]: { name: "Obsidienne", solid: true, transparent: false, hardness: 4.5, tex: [25, 25, 25] },
+      [BLOCK.SOUL_LANTERN]: { name: "Lanterne d'âme", solid: true, transparent: false, emissive: true, hardness: 0.6, tex: [26, 26, 26] },
+      [BLOCK.TNT]: { name: "TNT", solid: true, transparent: false, hardness: 0.2, tex: [28, 27, 28] },
+      [BLOCK.GLASS]: { name: "Verre", solid: true, transparent: true, hardness: 0.3, tex: [29, 29, 29] },
+      [BLOCK.BRICKS]: { name: "Briques", solid: true, transparent: false, hardness: 1.6, tex: [30, 30, 30] },
+      [BLOCK.MOSSY_COBBLESTONE]: { name: "Pierres moussues", solid: true, transparent: false, hardness: 1.5, tex: [31, 31, 31] },
+      [BLOCK.BEDROCK]: { name: "Bedrock", solid: true, transparent: false, hardness: 999, tex: [32, 32, 32] },
+      [BLOCK.CACTUS]: { name: "Cactus", solid: true, transparent: false, hardness: 0.4, tex: [33, 33, 33] },
+      [BLOCK.ETHEREAL_CRYSTAL]: { name: "Cristal éthéré", solid: true, transparent: true, emissive: true, hardness: 0.7, tex: [34, 34, 34] },
+      [BLOCK.CRAFTING_TABLE]: { name: "Établi", solid: true, transparent: false, hardness: 1.0, tex: [35, 36, 17] },
+      [BLOCK.ABYSS]: { name: "Abîmes", solid: true, transparent: false, hardness: 3.0, tex: [25, 32, 25] }
     }, window.VP_BLOCKS_EXTRA ? window.VP_BLOCKS_EXTRA.BLOCK_DEFS : {});
 
     const SPECIAL_ITEMS = Object.assign({
       DIAMOND_PICKAXE: { id: "DIAMOND_PICKAXE", name: "Pioche en diamant", type: "tool", miningSpeed: 4.5, color: "#4deeea" },
-      DIAMOND_SWORD: { id: "DIAMOND_SWORD", name: "Épée en diamant", type: "weapon", damage: 8, color: "#4deeea" }
+      DIAMOND_SWORD: { id: "DIAMOND_SWORD", name: "Épée en diamant", type: "weapon", damage: 8, color: "#4deeea" },
+      GOLDEN_APPLE: { id: "GOLDEN_APPLE", name: "Pomme dorée", type: "food", heal: 8, color: "#ffd700" },
+      TELEPORT_STAFF: { id: "TELEPORT_STAFF", name: "Bâton de téléportation", type: "wand", color: "#c066ff" },
+      SPAWN_PIG: { id: "SPAWN_PIG", name: "Œuf : Cochon", type: "spawn", mob: "cochon", color: "#f0a5a8" },
+      SPAWN_SHEEP: { id: "SPAWN_SHEEP", name: "Œuf : Mouton", type: "spawn", mob: "mouton", color: "#e5e5e5" },
+      SPAWN_COW: { id: "SPAWN_COW", name: "Œuf : Vache", type: "spawn", mob: "vache", color: "#6b4c35" },
+      SPAWN_ZOMBIE: { id: "SPAWN_ZOMBIE", name: "Œuf : Zombie", type: "spawn", mob: "zombie", color: "#4e7c44" },
+      SPAWN_CREEPER: { id: "SPAWN_CREEPER", name: "Œuf : Creeper", type: "spawn", mob: "creeper", color: "#50a848" },
+      SPAWN_GOLEM: { id: "SPAWN_GOLEM", name: "Œuf : Golem de fer", type: "spawn", mob: "golem", color: "#c9c4bc" }
     }, window.VP_ITEMS_EXTRA || {});
 
-    const MOB_SPECS = Object.assign({
-      cochon: { name: "Cochon", hostile: false, hp: 10, bodyCol: 0xe8a5a8, headCol: 0xf0b2b5, scale: 0.9, speed: 2.2 },
-      zombie: { name: "Zombie", hostile: true, hp: 20, bodyCol: 0x3b6e8c, headCol: 0x548249, scale: 1.0, speed: 2.9 }
-    }, window.VP_ENTITIES_EXTRA ? window.VP_ENTITIES_EXTRA.MOB_SPECS : {});
+    const BIOMES = {
+      OCEAN: { id: "ocean", name: "Océan profond", grassColor: [0.45, 0.62, 0.44], foliageColor: [0.40, 0.58, 0.38] },
+      BEACH: { id: "beach", name: "Plage", grassColor: [0.56, 0.69, 0.44], foliageColor: [0.49, 0.64, 0.37] },
+      PLAINS: { id: "plains", name: "Plaines", grassColor: [0.53, 0.69, 0.39], foliageColor: [0.45, 0.62, 0.32] },
+      FOREST: { id: "forest", name: "Forêt dense", grassColor: [0.43, 0.61, 0.34], foliageColor: [0.36, 0.55, 0.28] },
+      TAIGA: { id: "taiga", name: "Taïga froide", grassColor: [0.42, 0.57, 0.47], foliageColor: [0.35, 0.50, 0.41] },
+      MOUNTAINS: { id: "mountains", name: "Hautes montagnes", grassColor: [0.48, 0.59, 0.46], foliageColor: [0.42, 0.53, 0.40] },
+      DESERT: { id: "desert", name: "Désert", grassColor: [0.68, 0.66, 0.41], foliageColor: [0.61, 0.59, 0.34] },
+      MESA: { id: "mesa", name: "Canyon / Mesa", grassColor: [0.61, 0.54, 0.36], foliageColor: [0.55, 0.48, 0.31] },
+      SAVANNA: { id: "savanna", name: "Savane", grassColor: [0.66, 0.64, 0.38], foliageColor: [0.59, 0.57, 0.31] },
+      SWAMP: { id: "swamp", name: "Marais", grassColor: [0.41, 0.48, 0.31], foliageColor: [0.36, 0.43, 0.26] },
+      ETHEREAL: { id: "ethereal", name: "Terres Éthérées", grassColor: [0.46, 0.64, 0.63], foliageColor: [0.41, 0.59, 0.60] }
+    };
 
     /*************************************************************************
-     * 2. MOTEUR ET ÉTATS DU JEU
+     * 2. GÉNÉRATEUR DE BRUIT DÉTERMINISTE (SEEDED NOISE 2D & 3D)
      *************************************************************************/
-    const WORLD_HALF_SIZE = 150000;
-    const CHUNK_SIZE = 16;
-    const CHUNK_HEIGHT = 128;
-    const WATER_LEVEL = 42;
+    class SeededNoise {
+      constructor(seedStr = "VoxelPrime") {
+        this.seed = this.hashString(String(seedStr));
+        this.perm = new Uint8Array(512);
+        const p = new Uint8Array(256);
+        for (let i = 0; i < 256; i++) p[i] = i;
+        let s = this.seed || 1337;
+        for (let i = 255; i > 0; i--) {
+          s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+          const j = s % (i + 1);
+          const tmp = p[i];
+          p[i] = p[j];
+          p[j] = tmp;
+        }
+        for (let i = 0; i < 512; i++) this.perm[i] = p[i & 255];
+      }
 
+      hashString(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+      lerp(t, a, b) { return a + t * (b - a); }
+
+      grad2(hash, x, y) {
+        const h = hash & 7;
+        const u = h < 4 ? x : y;
+        const v = h < 4 ? y : x;
+        return ((h & 1) ? -u : u) + ((h & 2) ? -2.0 * v : 2.0 * v);
+      }
+
+      grad3(hash, x, y, z) {
+        const h = hash & 15;
+        const u = h < 8 ? x : y;
+        const v = h < 4 ? y : (h === 12 || h === 14 ? x : z);
+        return ((h & 1) === 0 ? u : -u) + ((h & 2) === 0 ? v : -v);
+      }
+
+      noise2D(x, y) {
+        const X = Math.floor(x) & 255;
+        const Y = Math.floor(y) & 255;
+        x -= Math.floor(x);
+        y -= Math.floor(y);
+        const u = this.fade(x);
+        const v = this.fade(y);
+        const p = this.perm;
+        const A = p[X] + Y;
+        const B = p[X + 1] + Y;
+        return this.lerp(v,
+          this.lerp(u, this.grad2(p[A], x, y), this.grad2(p[B], x - 1, y)),
+          this.lerp(u, this.grad2(p[A + 1], x, y - 1), this.grad2(p[B + 1], x - 1, y - 1))
+        ) * 0.45;
+      }
+
+      noise3D(x, y, z) {
+        const X = Math.floor(x) & 255;
+        const Y = Math.floor(y) & 255;
+        const Z = Math.floor(z) & 255;
+        x -= Math.floor(x);
+        y -= Math.floor(y);
+        z -= Math.floor(z);
+        const u = this.fade(x);
+        const v = this.fade(y);
+        const w = this.fade(z);
+        const p = this.perm;
+        const A = p[X] + Y, AA = p[A] + Z, AB = p[A + 1] + Z;
+        const B = p[X + 1] + Y, BA = p[B] + Z, BB = p[B + 1] + Z;
+        return this.lerp(w,
+          this.lerp(v,
+            this.lerp(u, this.grad3(p[AA], x, y, z), this.grad3(p[BA], x - 1, y, z)),
+            this.lerp(u, this.grad3(p[AB], x, y - 1, z), this.grad3(p[BB], x - 1, y - 1, z))
+          ),
+          this.lerp(v,
+            this.lerp(u, this.grad3(p[AA + 1], x, y, z - 1), this.grad3(p[BA + 1], x - 1, y, z - 1)),
+            this.lerp(u, this.grad3(p[AB + 1], x, y - 1, z - 1), this.grad3(p[BB + 1], x - 1, y - 1, z - 1))
+          )
+        );
+      }
+
+      fbm2D(x, z, octaves = 4, persistence = 0.5, lacunarity = 2.0) {
+        let total = 0, freq = 1, amp = 1, maxVal = 0;
+        for (let i = 0; i < octaves; i++) {
+          total += this.noise2D(x * freq, z * freq) * amp;
+          maxVal += amp;
+          amp *= persistence;
+          freq *= lacunarity;
+        }
+        return total / maxVal;
+      }
+
+      hash2D(x, z) {
+        let h = Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263) + Math.imul(this.seed, 1442695041);
+        h = (h ^ (h >>> 13)) >>> 0;
+        h = Math.imul(h, 1274126177) >>> 0;
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+      }
+    }
+
+    /*************************************************************************
+     * 3. ATLAS DE TEXTURES PROCÉDURALES 16x16
+     *************************************************************************/
+    const ATLAS_COLS = 8;
+    const ATLAS_ROWS = 8;
+    const TILE_RES = 16;
+
+    function createProceduralTextureAtlas() {
+      const canvas = document.createElement("canvas");
+      canvas.width = ATLAS_COLS * TILE_RES;
+      canvas.height = ATLAS_ROWS * TILE_RES;
+      const ctx = canvas.getContext("2d");
+
+      function tileRng(seed) {
+        let s = seed * 9973 + 12345;
+        return () => {
+          s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+          return s / 4294967295;
+        };
+      }
+
+      function drawTile(index, drawFn) {
+        const tx = (index % ATLAS_COLS) * TILE_RES;
+        const ty = Math.floor(index / ATLAS_COLS) * TILE_RES;
+        const rng = tileRng(index + 1);
+        for (let y = 0; y < TILE_RES; y++) {
+          for (let x = 0; x < TILE_RES; x++) {
+            const [r, g, b, a = 1] = drawFn(x, y, rng);
+            ctx.fillStyle = `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a})`;
+            ctx.fillRect(tx + x, ty + y, 1, 1);
+          }
+        }
+      }
+
+      drawTile(0, (x, y, rng) => {
+        const n = (rng() - 0.5) * 26 + Math.sin(x * 0.9 + y * 0.6) * 8;
+        const base = 212 + n;
+        return [base, base, base];
+      });
+      drawTile(1, (x, y, rng) => {
+        const fringe = 3 + Math.round(Math.sin(x * 1.4) * 1.5 + (rng() - 0.5) * 1.6);
+        if (y <= fringe) { const v = 205 + (rng() - 0.5) * 24; return [v, v, v]; }
+        const d = (rng() - 0.5) * 22;
+        return [122 + d, 89 + d * 0.8, 62 + d * 0.6];
+      });
+      drawTile(2, (x, y, rng) => {
+        const d = (rng() - 0.5) * 24 + ((x + y) % 3 === 0 ? -6 : 4);
+        return [124 + d, 90 + d * 0.8, 63 + d * 0.6];
+      });
+      drawTile(3, (x, y, rng) => {
+        const v = 132 + Math.sin(y * 0.8 + x * 0.25) * 8 + (rng() - 0.5) * 18;
+        return [v, v + 1, v + 3];
+      });
+      drawTile(4, (x, y, rng) => {
+        const v = 124 + Math.sin(x * 1.3) * Math.cos(y * 1.3) * 18 + (rng() - 0.5) * 16;
+        return [v, v, v + 2];
+      });
+      drawTile(5, (x, y, rng) => {
+        const g = Math.sin((x + y * 2) * 0.5) * 6 + (rng() - 0.5) * 14;
+        return [212 + g, 198 + g, 148 + g];
+      });
+      drawTile(6, (x, y, rng) => {
+        const g = ((y % 4 === 0) ? -10 : 4) + (rng() - 0.5) * 12;
+        return [202 + g, 185 + g, 134 + g];
+      });
+      drawTile(7, (x, y, rng) => {
+        const layer = Math.sin(y * 0.9) * 10 + (rng() - 0.5) * 10;
+        return [178 + layer, 118 + layer * 0.7, 78 + layer * 0.5];
+      });
+      drawTile(8, (x, y, rng) => {
+        const layer = Math.cos(y * 0.8) * 10 + (rng() - 0.5) * 10;
+        return [154 + layer, 76 + layer * 0.6, 58 + layer * 0.5];
+      });
+      drawTile(9, (x, y, rng) => { const s = (rng() - 0.5) * 10; return [238 + s, 243 + s, 248 + s]; });
+      drawTile(10, (x, y, rng) => {
+        const g = (((x + y) % 7 === 0) ? 16 : 0) + (rng() - 0.5) * 10;
+        return [148 + g, 188 + g, 224 + g, 0.82];
+      });
+      drawTile(11, (x, y, rng) => {
+        const ripple = Math.sin(x * 0.8 + y * 0.5) * 10 + (rng() - 0.5) * 8;
+        return [58 + ripple, 118 + ripple, 188 + ripple, 0.92];
+      });
+      drawTile(12, (x, y, rng) => {
+        const heat = Math.sin(x * 0.7) * Math.cos(y * 0.7) * 28 + (rng() - 0.5) * 22;
+        return [226 + heat * 0.5, 98 + heat, 28];
+      });
+      drawTile(13, (x, y, rng) => {
+        const bark = Math.sin(x * 1.9 + Math.sin(y * 0.5)) * 14 + (rng() - 0.5) * 12;
+        return [102 + bark, 81 + bark * 0.8, 52 + bark * 0.6];
+      });
+      drawTile(14, (x, y, rng) => {
+        const dist = Math.hypot(x - 7.5, y - 7.5);
+        if (dist > 6.2) return [96, 75, 48];
+        const ring = Math.sin(dist * 2.4) * 12 + (rng() - 0.5) * 8;
+        return [176 + ring, 144 + ring * 0.8, 96 + ring * 0.6];
+      });
+      drawTile(15, (x, y, rng) => {
+        if (y % 4 === 1 && (x + y * 3) % 7 < 2) return [54, 54, 58];
+        const g = (rng() - 0.5) * 12;
+        return [222 + g, 220 + g, 214 + g];
+      });
+      drawTile(16, (x, y, rng) => {
+        const bark = Math.sin(x * 2.1) * 10 + (rng() - 0.5) * 10;
+        return [68 + bark, 49 + bark * 0.8, 32 + bark * 0.6];
+      });
+      drawTile(17, (x, y, rng) => {
+        const grain = ((y % 4 === 0) ? -16 : 0) + Math.sin(x * 0.6 + Math.floor(y / 4) * 2) * 8 + (rng() - 0.5) * 10;
+        return [168 + grain, 134 + grain * 0.8, 84 + grain * 0.6];
+      });
+      drawTile(18, (x, y, rng) => {
+        if ((x * 3 + y * 5) % 7 === 0 && rng() > 0.35) return [90, 90, 90, 0.35];
+        const v = 195 + (rng() - 0.5) * 34;
+        return [v, v, v, 0.96];
+      });
+
+      const oreColors = { 19: [42, 42, 46], 20: [198, 166, 138], 21: [226, 194, 78], 22: [94, 206, 202], 23: [76, 188, 108] };
+      for (const [idStr, col] of Object.entries(oreColors)) {
+        drawTile(Number(idStr), (x, y, rng) => {
+          if (((x * 7 + y * 13) % 11 < 2) && x > 1 && x < 14 && y > 1 && y < 14) {
+            const g = (rng() - 0.5) * 16;
+            return [col[0] + g, col[1] + g, col[2] + g];
+          }
+          const v = 130 + (rng() - 0.5) * 18;
+          return [v, v + 1, v + 3];
+        });
+      }
+
+      drawTile(24, (x, y, rng) => {
+        const cluster = Math.sin(x * 1.4) * Math.cos(y * 1.4) * 24 + (rng() - 0.5) * 20;
+        return [222 + cluster * 0.4, 188 + cluster * 0.6, 104 + cluster];
+      });
+      drawTile(25, (x, y, rng) => { const v = (rng() - 0.5) * 16; return [34 + v, 24 + v, 48 + v * 1.3]; });
+      drawTile(26, (x, y, rng) => {
+        if (x < 2 || x > 13 || y < 2 || y > 13) return [52, 56, 62];
+        const glow = (rng() - 0.5) * 20;
+        return [84 + glow, 204 + glow, 212 + glow];
+      });
+      drawTile(27, (x, y, rng) => {
+        const g = (rng() - 0.5) * 12;
+        if (y >= 5 && y <= 10) return [228 + g, 224 + g, 218 + g];
+        return [184 + g, 58 + g, 48 + g];
+      });
+      drawTile(28, (x, y, rng) => { const g = (rng() - 0.5) * 14; return [165 + g, 64 + g, 54 + g]; });
+      drawTile(29, (x, y) => {
+        if (x === 0 || x === 15 || y === 0 || y === 15) return [210, 228, 232, 0.72];
+        return [200, 225, 230, 0.16];
+      });
+      drawTile(30, (x, y, rng) => {
+        const offset = (Math.floor(y / 4) % 2) * 4;
+        if (y % 4 === 0 || (x + offset) % 8 === 0) return [188, 182, 174];
+        const g = (rng() - 0.5) * 14;
+        return [156 + g, 78 + g * 0.6, 64 + g * 0.5];
+      });
+      drawTile(31, (x, y, rng) => {
+        const g = (rng() - 0.5) * 16;
+        return Math.sin(x * 0.9 + y * 1.1) > 0.25 ? [84 + g, 118 + g, 72 + g] : [122 + g, 124 + g, 122 + g];
+      });
+      drawTile(32, (x, y, rng) => { const v = 38 + (rng() - 0.5) * 28; return [v, v, v + 2]; });
+      drawTile(33, (x, y, rng) => {
+        const g = ((x % 4 === 0) ? -14 : 6) + (rng() - 0.5) * 10;
+        return [78 + g, 126 + g, 64 + g];
+      });
+      drawTile(34, (x, y, rng) => {
+        const sh = Math.sin((x - y) * 0.9) * 20 + (rng() - 0.5) * 16;
+        return [136 + sh, 198 + sh, 218 + sh, 0.88];
+      });
+      drawTile(35, (x, y, rng) => {
+        if (x % 5 === 0 || y % 5 === 0) return [86, 58, 36];
+        const g = (rng() - 0.5) * 10;
+        return [154 + g, 114 + g, 72 + g];
+      });
+      drawTile(36, (x, y, rng) => {
+        if (y < 3) return [132, 92, 54];
+        const g = (rng() - 0.5) * 12;
+        return [148 + g, 112 + g, 68 + g];
+      });
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.magFilter = THREE.NearestFilter;
+      texture.minFilter = THREE.NearestFilter;
+      texture.generateMipmaps = false;
+      texture.flipY = false;
+      return { texture, canvas };
+    }
+
+    /*************************************************************************
+     * 4. SYSTÈME AUDIO PROCÉDURAL
+     *************************************************************************/
+    class SoundEngine {
+      constructor() { this.ctx = null; this.volume = 0.6; }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+      }
+      playTone(freq, duration = 0.08, type = "triangle", slideTo = null, gainMult = 0.25) {
+        if (this.volume <= 0.01) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        gain.gain.setValueAtTime(this.volume * gainMult, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+      playBreak() { this.playTone(170 + Math.random() * 50, 0.09, "square", 75, 0.22); }
+      playPlace() { this.playTone(240 + Math.random() * 40, 0.07, "triangle", 320, 0.22); }
+      playStep() { this.playTone(110 + Math.random() * 25, 0.04, "sine", 70, 0.09); }
+      playHurt() { this.playTone(190, 0.18, "sawtooth", 65, 0.35); }
+      playExplosion() { this.playTone(95, 0.55, "sawtooth", 24, 0.55); }
+      playPop() { this.playTone(520, 0.06, "sine", 780, 0.18); }
+    }
+    const sound = new SoundEngine();
+
+    /*************************************************************************
+     * 5. GÉNÉRATION PROCÉDURALE DU MONDE (RELIEF LISSÉ SANS FALAISES MOCHES)
+     *************************************************************************/
+    class WorldGenerator {
+      constructor(seed = "VoxelPrime", worldType = "default") {
+        this.seedStr = String(seed);
+        this.worldType = worldType;
+        this.noise = new SeededNoise(this.seedStr);
+      }
+
+      getBiomeAt(wx, wz) {
+        if (this.worldType === "flat") return BIOMES.PLAINS;
+        const scale = 0.0014;
+        const temp = this.noise.fbm2D(wx * scale + 11.3, wz * scale - 7.9, 3);
+        const humid = this.noise.fbm2D(wx * scale - 43.1, wz * scale + 29.7, 3);
+        const continental = this.noise.fbm2D(wx * 0.00075, wz * 0.00075, 4);
+        const weirdness = this.noise.noise2D(wx * 0.0011 + 91.2, wz * 0.0011 - 54.6);
+
+        if (continental < -0.24) return BIOMES.OCEAN;
+        if (continental < -0.15) return BIOMES.BEACH;
+        if (weirdness > 0.33 && continental > 0.1) return BIOMES.ETHEREAL;
+        if (continental > 0.34) return BIOMES.MOUNTAINS;
+
+        if (temp > 0.24) {
+          if (humid < -0.12) return BIOMES.DESERT;
+          if (humid < 0.08) return BIOMES.MESA;
+          return BIOMES.SAVANNA;
+        }
+        if (temp < -0.20) return BIOMES.TAIGA;
+        if (humid > 0.24) return BIOMES.SWAMP;
+        if (humid > 0.04) return BIOMES.FOREST;
+        return BIOMES.PLAINS;
+      }
+
+      getSurfaceHeight(wx, wz, biome = null) {
+        if (this.worldType === "flat") return 46;
+        if (!biome) biome = this.getBiomeAt(wx, wz);
+
+        const baseCont = this.noise.fbm2D(wx * 0.00075, wz * 0.00075, 4);
+        const detail = this.noise.fbm2D(wx * 0.0038, wz * 0.0038, 3);
+        const ridges = 1.0 - Math.abs(this.noise.noise2D(wx * 0.0022, wz * 0.0022));
+        const ampMult = this.worldType === "amplified" ? 1.25 : 0.78;
+
+        let h = 47 + baseCont * 18 * ampMult + detail * 5 * ampMult;
+
+        switch (biome.id) {
+          case "ocean":
+            h = 31 + baseCont * 10 + detail * 2.5;
+            break;
+          case "beach":
+            h = WATER_LEVEL + detail * 1.2;
+            break;
+          case "plains":
+            h = 46 + detail * 3.5;
+            break;
+          case "forest":
+            h = 48 + detail * 5;
+            break;
+          case "taiga":
+            h = 50 + detail * 6.5;
+            break;
+          case "mountains":
+            h = 56 + Math.pow(ridges, 2.1) * 22 * ampMult + detail * 6;
+            break;
+          case "desert":
+            h = 46 + Math.sin(wx * 0.03 + this.noise.noise2D(wx * 0.01, wz * 0.01) * 3) * 2.4 + detail * 3;
+            break;
+          case "mesa":
+            const rawMesa = 53 + ridges * 15 * ampMult + detail * 4;
+            h = Math.floor(rawMesa / 3) * 3 + (rawMesa % 3 > 1.5 ? 1 : 0);
+            break;
+          case "savanna":
+            h = 47 + detail * 4;
+            break;
+          case "swamp":
+            h = WATER_LEVEL + detail * 1.8;
+            break;
+          case "ethereal":
+            h = 52 + ridges * 12 + detail * 5.5;
+            break;
+        }
+
+        return Math.max(8, Math.min(CHUNK_HEIGHT - 18, Math.round(h)));
+      }
+
+      generateChunkData(cx, cz) {
+        const data = new Uint8Array(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE);
+        const biomes = new Array(CHUNK_SIZE * CHUNK_SIZE);
+        const heights = new Int16Array(CHUNK_SIZE * CHUNK_SIZE);
+
+        const worldX0 = cx * CHUNK_SIZE;
+        const worldZ0 = cz * CHUNK_SIZE;
+
+        for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+          const wx = worldX0 + lx;
+          for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+            const wz = worldZ0 + lz;
+            const colIdx = lx + lz * CHUNK_SIZE;
+            const biome = this.getBiomeAt(wx, wz);
+            const surfY = this.getSurfaceHeight(wx, wz, biome);
+            biomes[colIdx] = biome;
+            heights[colIdx] = surfY;
+
+            for (let y = 0; y < CHUNK_HEIGHT; y++) {
+              const idx = lx + CHUNK_SIZE * (lz + CHUNK_SIZE * y);
+
+              if (y === 0) {
+                data[idx] = BLOCK.BEDROCK;
+                continue;
+              }
+
+              if (this.worldType !== "flat" && y > 12 && y <= surfY - 6) {
+                const caveA = this.noise.noise3D(wx * 0.038, y * 0.048, wz * 0.038);
+                const caveB = this.noise.noise3D(wx * 0.022 + 31, y * 0.03, wz * 0.022 - 19);
+                if (Math.abs(caveA) < 0.075 && Math.abs(caveB) < 0.48) {
+                  data[idx] = y <= 9 ? BLOCK.LAVA : BLOCK.AIR;
+                  continue;
+                }
+              }
+
+              if (y > surfY) {
+                if (y <= WATER_LEVEL) {
+                  data[idx] = (biome.id === "taiga" && y === WATER_LEVEL) ? BLOCK.ICE : BLOCK.WATER;
+                } else {
+                  data[idx] = BLOCK.AIR;
+                }
+                continue;
+              }
+
+              if (y === surfY) {
+                if (surfY < WATER_LEVEL - 1) data[idx] = biome.id === "swamp" ? BLOCK.DIRT : BLOCK.SAND;
+                else if (biome.id === "desert" || biome.id === "beach") data[idx] = BLOCK.SAND;
+                else if (biome.id === "mesa") data[idx] = (y % 5 === 0) ? BLOCK.RED_TERRACOTTA : BLOCK.TERRACOTTA;
+                else if (biome.id === "mountains" && y > 72) data[idx] = BLOCK.SNOW;
+                else if (biome.id === "taiga" && y > 55) data[idx] = BLOCK.SNOW;
+                else data[idx] = BLOCK.GRASS;
+              } else if (y >= surfY - 3) {
+                if (biome.id === "desert" || biome.id === "beach") data[idx] = BLOCK.SAND;
+                else if (biome.id === "mesa") data[idx] = (y % 4 === 0) ? BLOCK.RED_TERRACOTTA : BLOCK.TERRACOTTA;
+                else data[idx] = BLOCK.DIRT;
+              } else {
+                if (y < 22) {
+                  const oreVal = this.noise.noise3D(wx * 0.16, y * 0.16, wz * 0.16);
+                  if (oreVal > 0.58 && y < 14) data[idx] = BLOCK.DIAMOND_ORE;
+                  else if (oreVal > 0.55 && y < 20) data[idx] = BLOCK.GOLD_ORE;
+                  else data[idx] = BLOCK.ABYSS;
+                } else {
+                  if (biome.id === "desert" && y >= surfY - 7) data[idx] = BLOCK.SANDSTONE;
+                  else if (biome.id === "mesa" && y >= surfY - 12) data[idx] = (y % 3 === 0) ? BLOCK.RED_TERRACOTTA : BLOCK.TERRACOTTA;
+                  else {
+                    const oreVal = this.noise.noise3D(wx * 0.16, y * 0.16, wz * 0.16);
+                    if (oreVal > 0.56) {
+                      if (y < 28) data[idx] = BLOCK.GOLD_ORE;
+                      else if (y < 46) data[idx] = BLOCK.IRON_ORE;
+                      else data[idx] = BLOCK.COAL_ORE;
+                    } else if (biome.id === "mountains" && y < 32 && oreVal < -0.58) {
+                      data[idx] = BLOCK.EMERALD_ORE;
+                    } else {
+                      data[idx] = BLOCK.STONE;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        const setLocal = (lx, y, lz, id) => {
+          if (lx < 0 || lx >= CHUNK_SIZE || lz < 0 || lz >= CHUNK_SIZE || y < 1 || y >= CHUNK_HEIGHT) return;
+          data[lx + CHUNK_SIZE * (lz + CHUNK_SIZE * y)] = id;
+        };
+        const getLocal = (lx, y, lz) => {
+          if (lx < 0 || lx >= CHUNK_SIZE || lz < 0 || lz >= CHUNK_SIZE || y < 0 || y >= CHUNK_HEIGHT) return BLOCK.AIR;
+          return data[lx + CHUNK_SIZE * (lz + CHUNK_SIZE * y)];
+        };
+
+        if (this.worldType !== "flat") {
+          for (let lx = 2; lx < CHUNK_SIZE - 2; lx++) {
+            for (let lz = 2; lz < CHUNK_SIZE - 2; lz++) {
+              const colIdx = lx + lz * CHUNK_SIZE;
+              const biome = biomes[colIdx];
+              const sy = heights[colIdx];
+              if (sy <= WATER_LEVEL || getLocal(lx, sy, lz) === BLOCK.AIR) continue;
+
+              const r = this.noise.hash2D(worldX0 + lx, worldZ0 + lz);
+
+              if ((biome.id === "forest" && r < 0.04) || (biome.id === "plains" && r < 0.005) ||
+                  (biome.id === "swamp" && r < 0.02) || (biome.id === "savanna" && r < 0.01)) {
+                const logType = (biome.id === "forest" && r < 0.012) ? BLOCK.BIRCH_LOG : BLOCK.OAK_LOG;
+                const h = 4 + Math.floor(r * 100) % 3;
+                for (let ty = 1; ty <= h; ty++) setLocal(lx, sy + ty, lz, logType);
+                for (let dy = h - 1; dy <= h + 1; dy++) {
+                  const rad = dy === h + 1 ? 1 : 2;
+                  for (let dx = -rad; dx <= rad; dx++) {
+                    for (let dz = -rad; dz <= rad; dz++) {
+                      if (Math.abs(dx) === rad && Math.abs(dz) === rad && dy === h + 1) continue;
+                      if (getLocal(lx + dx, sy + dy, lz + dz) === BLOCK.AIR) setLocal(lx + dx, sy + dy, lz + dz, BLOCK.LEAVES);
+                    }
+                  }
+                }
+              } else if (biome.id === "taiga" && r < 0.028) {
+                const h = 6 + Math.floor(r * 100) % 3;
+                for (let ty = 1; ty <= h; ty++) setLocal(lx, sy + ty, lz, BLOCK.SPRUCE_LOG);
+                for (let dy = 2; dy <= h + 1; dy++) {
+                  const rad = dy >= h ? 1 : (dy % 2 === 0 ? 2 : 1);
+                  for (let dx = -rad; dx <= rad; dx++) {
+                    for (let dz = -rad; dz <= rad; dz++) {
+                      if (getLocal(lx + dx, sy + dy, lz + dz) === BLOCK.AIR) setLocal(lx + dx, sy + dy, lz + dz, BLOCK.LEAVES);
+                    }
+                  }
+                }
+              } else if (biome.id === "desert" && r < 0.01) {
+                const ch = 2 + Math.floor(r * 200) % 3;
+                for (let ty = 1; ty <= ch; ty++) setLocal(lx, sy + ty, lz, BLOCK.CACTUS);
+              } else if (biome.id === "ethereal" && r < 0.018) {
+                const ch = 2 + Math.floor(r * 200) % 4;
+                for (let ty = 1; ty <= ch; ty++) setLocal(lx, sy + ty, lz, ty === ch ? BLOCK.GLOWSTONE : BLOCK.ETHEREAL_CRYSTAL);
+              }
+            }
+          }
+        }
+
+        return { cx, cz, data, biomes, heights, opaqueMesh: null, transMesh: null, dirty: true };
+      }
+    }
+
+    /*************************************************************************
+     * 6. MAILLAGE DE CHUNK OPTIMISÉ
+     *************************************************************************/
+    const FACES = [
+      { dir: [1, 0, 0], shade: 0.82, corners: [
+        { pos: [1, 0, 1], uv: [0, 1], ao: [[1, -1, 0], [1, 0, 1], [1, -1, 1]] },
+        { pos: [1, 0, 0], uv: [1, 1], ao: [[1, -1, 0], [1, 0, -1], [1, -1, -1]] },
+        { pos: [1, 1, 0], uv: [1, 0], ao: [[1, 1, 0], [1, 0, -1], [1, 1, -1]] },
+        { pos: [1, 1, 1], uv: [0, 0], ao: [[1, 1, 0], [1, 0, 1], [1, 1, 1]] }
+      ]},
+      { dir: [-1, 0, 0], shade: 0.82, corners: [
+        { pos: [0, 0, 0], uv: [0, 1], ao: [[-1, -1, 0], [-1, 0, -1], [-1, -1, -1]] },
+        { pos: [0, 0, 1], uv: [1, 1], ao: [[-1, -1, 0], [-1, 0, 1], [-1, -1, 1]] },
+        { pos: [0, 1, 1], uv: [1, 0], ao: [[-1, 1, 0], [-1, 0, 1], [-1, 1, 1]] },
+        { pos: [0, 1, 0], uv: [0, 0], ao: [[-1, 1, 0], [-1, 0, -1], [-1, 1, -1]] }
+      ]},
+      { dir: [0, 1, 0], shade: 1.0, corners: [
+        { pos: [0, 1, 1], uv: [0, 1], ao: [[-1, 1, 0], [0, 1, 1], [-1, 1, 1]] },
+        { pos: [1, 1, 1], uv: [1, 1], ao: [[1, 1, 0], [0, 1, 1], [1, 1, 1]] },
+        { pos: [1, 1, 0], uv: [1, 0], ao: [[1, 1, 0], [0, 1, -1], [1, 1, -1]] },
+        { pos: [0, 1, 0], uv: [0, 0], ao: [[-1, 1, 0], [0, 1, -1], [-1, 1, -1]] }
+      ]},
+      { dir: [0, -1, 0], shade: 0.56, corners: [
+        { pos: [0, 0, 0], uv: [0, 1], ao: [[-1, -1, 0], [0, -1, -1], [-1, -1, -1]] },
+        { pos: [1, 0, 0], uv: [1, 1], ao: [[1, -1, 0], [0, -1, -1], [1, -1, -1]] },
+        { pos: [1, 0, 1], uv: [1, 0], ao: [[1, -1, 0], [0, -1, 1], [1, -1, 1]] },
+        { pos: [0, 0, 1], uv: [0, 0], ao: [[-1, -1, 0], [0, -1, 1], [-1, -1, 1]] }
+      ]},
+      { dir: [0, 0, 1], shade: 0.72, corners: [
+        { pos: [0, 0, 1], uv: [0, 1], ao: [[-1, 0, 1], [0, -1, 1], [-1, -1, 1]] },
+        { pos: [1, 0, 1], uv: [1, 1], ao: [[1, 0, 1], [0, -1, 1], [1, -1, 1]] },
+        { pos: [1, 1, 1], uv: [1, 0], ao: [[1, 0, 1], [0, 1, 1], [1, 1, 1]] },
+        { pos: [0, 1, 1], uv: [0, 0], ao: [[-1, 0, 1], [0, 1, 1], [-1, 1, 1]] }
+      ]},
+      { dir: [0, 0, -1], shade: 0.72, corners: [
+        { pos: [1, 0, 0], uv: [0, 1], ao: [[1, 0, -1], [0, -1, -1], [1, -1, -1]] },
+        { pos: [0, 0, 0], uv: [1, 1], ao: [[-1, 0, -1], [0, -1, -1], [-1, -1, -1]] },
+        { pos: [0, 1, 0], uv: [1, 0], ao: [[-1, 0, -1], [0, 1, -1], [-1, 1, -1]] },
+        { pos: [1, 1, 0], uv: [0, 0], ao: [[1, 0, -1], [0, 1, -1], [1, 1, -1]] }
+      ]}
+    ];
+
+    /*************************************************************************
+     * 7. MOTEUR PRINCIPAL VOXELPRIME
+     *************************************************************************/
     const state = {
       running: false,
       paused: false,
       inventoryOpen: false,
+      chatOpen: false,
+      f3Open: false,
       gamemode: "survival",
+      worldId: null,
+      worldName: "Monde VoxelPrime",
       seed: "VoxelPrime",
-      settings: { renderDistance: 8 },
+      worldType: "default",
+      timeOfDay: 6000,
+      settings: {
+        fov: 75,
+        renderDistance: 8,
+        sensitivity: 1.0,
+        volume: 0.6,
+        aoEnabled: true,
+        cloudsEnabled: true
+      },
       player: {
         pos: new THREE.Vector3(0.5, 65, 0.5),
         vel: new THREE.Vector3(0, 0, 0),
-        yaw: 0, pitch: 0,
+        yaw: 0,
+        pitch: 0,
+        onGround: false,
+        flying: false,
+        lastSpaceTime: 0,
+        fallStartY: null,
+        health: 20,
+        maxHealth: 20,
+        hunger: 20,
+        xpLevel: 7,
+        score: 0,
         selectedSlot: 0,
-        hotbar: new Array(9).fill(null) // Inventaire / Sac vide au démarrage
+        hotbar: new Array(9).fill(null),
+        bag: new Array(27).fill(null)
       },
       chunks: new Map(),
+      chunkQueue: [],
       modifiedBlocks: new Map(),
-      keys: {}
+      mobs: [],
+      activeTnts: [],
+      mining: { targetKey: null, progress: 0 },
+      keys: {},
+      packs: [],
+      mods: []
     };
 
     const container = document.getElementById("game-container");
@@ -609,151 +1676,919 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     container.appendChild(renderer.domElement);
 
-    scene.fog = new THREE.Fog(0x88b8e8, 30, 120);
+    const atlas = createProceduralTextureAtlas();
+    const opaqueMaterial = new THREE.MeshBasicMaterial({ map: atlas.texture, vertexColors: true });
+    const transparentMaterial = new THREE.MeshBasicMaterial({
+      map: atlas.texture, vertexColors: true, transparent: true, alphaTest: 0.02, depthWrite: false, side: THREE.DoubleSide
+    });
+
+    const fog = new THREE.Fog(0x88b8e8, 30, 120);
+    scene.fog = fog;
     scene.background = new THREE.Color(0x88b8e8);
 
-    // Générateur de relief lissé (suppression des falaises moches)
-    class SeededNoise {
-      noise2D(x, z) { return Math.sin(x * 0.008) * Math.cos(z * 0.008) * 0.4; }
-      fbm2D(x, z) { return this.noise2D(x, z) * 5.0; }
+    const skyGroup = new THREE.Group();
+    scene.add(skyGroup);
+
+    const sunMesh = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshBasicMaterial({ color: 0xfff5c0, side: THREE.DoubleSide, fog: false }));
+    skyGroup.add(sunMesh);
+
+    const moonMesh = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ color: 0xdce6f5, side: THREE.DoubleSide, fog: false }));
+    skyGroup.add(moonMesh);
+
+    const starGeo = new THREE.BufferGeometry();
+    const starPts = [];
+    for (let i = 0; i < 450; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(Math.random() * 0.92);
+      const r = 180;
+      starPts.push(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+    }
+    starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPts, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.4, transparent: true, opacity: 0, fog: false });
+    const starsPoints = new THREE.Points(starGeo, starMat);
+    skyGroup.add(starsPoints);
+
+    const cloudsGroup = new THREE.Group();
+    const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78, fog: true });
+    for (let i = 0; i < 28; i++) {
+      const cm = new THREE.Mesh(new THREE.BoxGeometry(12 + (i % 4) * 8, 2.2, 8 + ((i * 3) % 4) * 6), cloudMat);
+      cm.position.set(((i * 53) % 240) - 120, 108, ((i * 97) % 240) - 120);
+      cloudsGroup.add(cm);
+    }
+    scene.add(cloudsGroup);
+
+    const selectionBox = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(1.006, 1.006, 1.006)),
+      new THREE.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.65 })
+    );
+    selectionBox.visible = false;
+    scene.add(selectionBox);
+
+    let worldGen = new WorldGenerator(state.seed, state.worldType);
+
+    /*************************************************************************
+     * 8. ACCÈS BLOCS & CONSTRUCTION DE MAILLAGE PAR CHUNK
+     *************************************************************************/
+    function chunkKey(cx, cz) { return `${cx},${cz}`; }
+
+    function getBlockWorld(wx, wy, wz) {
+      if (wy < 0) return BLOCK.BEDROCK;
+      if (wy >= CHUNK_HEIGHT) return BLOCK.AIR;
+      const modKey = `${wx},${wy},${wz}`;
+      if (state.modifiedBlocks.has(modKey)) return state.modifiedBlocks.get(modKey);
+      const cx = Math.floor(wx / CHUNK_SIZE);
+      const cz = Math.floor(wz / CHUNK_SIZE);
+      const chunk = state.chunks.get(chunkKey(cx, cz));
+      if (!chunk) return BLOCK.AIR;
+      const lx = ((wx % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+      const lz = ((wz % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+      return chunk.data[lx + CHUNK_SIZE * (lz + CHUNK_SIZE * wy)];
     }
 
-    class WorldGenerator {
-      constructor(seed) { this.noise = new SeededNoise(); }
-      getSurfaceHeight(wx, wz) {
-        const base = this.noise.fbm2D(wx, wz);
-        return Math.max(12, Math.min(CHUNK_HEIGHT - 20, Math.round(48 + base)));
+    function setBlockWorld(wx, wy, wz, blockId, recordMod = true) {
+      if (wy < 1 || wy >= CHUNK_HEIGHT) return;
+      if (Math.abs(wx) > WORLD_HALF_SIZE || Math.abs(wz) > WORLD_HALF_SIZE) return;
+      const modKey = `${wx},${wy},${wz}`;
+      if (recordMod) state.modifiedBlocks.set(modKey, blockId);
+
+      const cx = Math.floor(wx / CHUNK_SIZE);
+      const cz = Math.floor(wz / CHUNK_SIZE);
+      const lx = ((wx % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+      const lz = ((wz % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+
+      const chunk = state.chunks.get(chunkKey(cx, cz));
+      if (chunk) {
+        chunk.data[lx + CHUNK_SIZE * (lz + CHUNK_SIZE * wy)] = blockId;
+        chunk.dirty = true;
       }
-      generateChunkData(cx, cz) {
-        const data = new Uint8Array(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE);
-        const worldX0 = cx * CHUNK_SIZE;
-        const worldZ0 = cz * CHUNK_SIZE;
+      if (lx === 0) markChunkDirty(cx - 1, cz);
+      if (lx === CHUNK_SIZE - 1) markChunkDirty(cx + 1, cz);
+      if (lz === 0) markChunkDirty(cx, cz - 1);
+      if (lz === CHUNK_SIZE - 1) markChunkDirty(cx, cz + 1);
+    }
 
-        for (let lx = 0; lx < CHUNK_SIZE; lx++) {
-          const wx = worldX0 + lx;
-          for (let lz = 0; lz < CHUNK_SIZE; lz++) {
-            const wz = worldZ0 + lz;
-            const surfY = this.getSurfaceHeight(wx, wz);
+    function markChunkDirty(cx, cz) {
+      const c = state.chunks.get(chunkKey(cx, cz));
+      if (c) c.dirty = true;
+    }
 
-            for (let y = 0; y < CHUNK_HEIGHT; y++) {
-              const idx = lx + CHUNK_SIZE * (lz + CHUNK_SIZE * y);
-              if (y === 0) data[idx] = BLOCK.BEDROCK || 30;
-              else if (y <= surfY) data[idx] = y === surfY ? BLOCK.GRASS : BLOCK.DIRT;
-              else if (y <= WATER_LEVEL) data[idx] = BLOCK.WATER || 11;
+    function isOpaqueBlock(id) {
+      if (id === BLOCK.AIR) return false;
+      const def = BLOCK_DEFS[id];
+      return def ? (def.solid && !def.transparent) : false;
+    }
+
+    function buildChunkMesh(chunk) {
+      const opPos = [], opNorm = [], opUv = [], opCol = [], opIdx = [];
+      const trPos = [], trNorm = [], trUv = [], trCol = [], trIdx = [];
+
+      const wx0 = chunk.cx * CHUNK_SIZE;
+      const wz0 = chunk.cz * CHUNK_SIZE;
+      const uvStepU = 1 / ATLAS_COLS;
+      const uvStepV = 1 / ATLAS_ROWS;
+      const pad = 0.0015;
+
+      for (let y = 0; y < CHUNK_HEIGHT; y++) {
+        for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+          const wz = wz0 + lz;
+          for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+            const wx = wx0 + lx;
+            const modKey = `${wx},${y},${wz}`;
+            const id = state.modifiedBlocks.has(modKey)
+              ? state.modifiedBlocks.get(modKey)
+              : chunk.data[lx + CHUNK_SIZE * (lz + CHUNK_SIZE * y)];
+
+            if (id === BLOCK.AIR) continue;
+            const def = BLOCK_DEFS[id];
+            if (!def) continue;
+
+            const isTrans = !!def.transparent;
+            const biome = chunk.biomes[lx + lz * CHUNK_SIZE] || BIOMES.PLAINS;
+            const texArr = def.tex || [3, 3, 3];
+
+            for (let f = 0; f < 6; f++) {
+              const face = FACES[f];
+              const nx = wx + face.dir[0];
+              const ny = y + face.dir[1];
+              const nz = wz + face.dir[2];
+              const neighborId = getBlockWorld(nx, ny, nz);
+
+              if (!isTrans) {
+                if (isOpaqueBlock(neighborId)) continue;
+              } else {
+                if (neighborId === id || isOpaqueBlock(neighborId)) continue;
+              }
+
+              const texIdx = f === 2 ? texArr[0] : (f === 3 ? texArr[2] : texArr[1]);
+              const colTile = texIdx % ATLAS_COLS;
+              const rowTile = Math.floor(texIdx / ATLAS_COLS);
+              const u0 = colTile * uvStepU + pad;
+              const u1 = (colTile + 1) * uvStepU - pad;
+              const v0 = rowTile * uvStepV + pad;
+              const v1 = (rowTile + 1) * uvStepV - pad;
+
+              let tintR = 1.0, tintG = 1.0, tintB = 1.0;
+              if (def.biomeTintTop && f === 2) {
+                [tintR, tintG, tintB] = biome.grassColor;
+              } else if (def.biomeTintSideOverlay && f !== 2 && f !== 3) {
+                tintR = 0.72 + biome.grassColor[0] * 0.35;
+                tintG = 0.72 + biome.grassColor[1] * 0.35;
+                tintB = 0.72 + biome.grassColor[2] * 0.35;
+              } else if (def.biomeTintAll) {
+                [tintR, tintG, tintB] = biome.foliageColor;
+              }
+
+              const targetPos = isTrans ? trPos : opPos;
+              const targetNorm = isTrans ? trNorm : opNorm;
+              const targetUv = isTrans ? trUv : opUv;
+              const targetCol = isTrans ? trCol : opCol;
+              const targetIdx = isTrans ? trIdx : opIdx;
+
+              const baseVert = targetPos.length / 3;
+
+              for (let c = 0; c < 4; c++) {
+                const corner = face.corners[c];
+                targetPos.push(wx + corner.pos[0], y + corner.pos[1], wz + corner.pos[2]);
+                targetNorm.push(face.dir[0], face.dir[1], face.dir[2]);
+                targetUv.push(corner.uv[0] === 0 ? u0 : u1, corner.uv[1] === 0 ? v0 : v1);
+
+                let aoFactor = 1.0;
+                if (state.settings.aoEnabled && !def.emissive && !isTrans) {
+                  const s1 = isOpaqueBlock(getBlockWorld(wx + corner.ao[0][0], y + corner.ao[0][1], wz + corner.ao[0][2])) ? 1 : 0;
+                  const s2 = isOpaqueBlock(getBlockWorld(wx + corner.ao[1][0], y + corner.ao[1][1], wz + corner.ao[1][2])) ? 1 : 0;
+                  const cr = isOpaqueBlock(getBlockWorld(wx + corner.ao[2][0], y + corner.ao[2][1], wz + corner.ao[2][2])) ? 1 : 0;
+                  const occ = (s1 && s2) ? 3 : (s1 + s2 + cr);
+                  aoFactor = 1.0 - occ * 0.16;
+                }
+
+                const light = def.emissive ? 1.0 : (face.shade * aoFactor);
+                targetCol.push(tintR * light, tintG * light, tintB * light);
+              }
+
+              targetIdx.push(baseVert, baseVert + 1, baseVert + 2, baseVert, baseVert + 2, baseVert + 3);
             }
           }
         }
-        return { cx, cz, data, dirty: true };
+      }
+
+      if (chunk.opaqueMesh) {
+        scene.remove(chunk.opaqueMesh);
+        chunk.opaqueMesh.geometry.dispose();
+        chunk.opaqueMesh = null;
+      }
+      if (chunk.transMesh) {
+        scene.remove(chunk.transMesh);
+        chunk.transMesh.geometry.dispose();
+        chunk.transMesh = null;
+      }
+
+      if (opPos.length > 0) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(opPos, 3));
+        geo.setAttribute("normal", new THREE.Float32BufferAttribute(opNorm, 3));
+        geo.setAttribute("uv", new THREE.Float32BufferAttribute(opUv, 2));
+        geo.setAttribute("color", new THREE.Float32BufferAttribute(opCol, 3));
+        geo.setIndex(opIdx);
+        geo.computeBoundingSphere();
+        chunk.opaqueMesh = new THREE.Mesh(geo, opaqueMaterial);
+        scene.add(chunk.opaqueMesh);
+      }
+
+      if (trPos.length > 0) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(trPos, 3));
+        geo.setAttribute("normal", new THREE.Float32BufferAttribute(trNorm, 3));
+        geo.setAttribute("uv", new THREE.Float32BufferAttribute(trUv, 2));
+        geo.setAttribute("color", new THREE.Float32BufferAttribute(trCol, 3));
+        geo.setIndex(trIdx);
+        geo.computeBoundingSphere();
+        chunk.transMesh = new THREE.Mesh(geo, transparentMaterial);
+        scene.add(chunk.transMesh);
+      }
+
+      chunk.dirty = false;
+    }
+
+    /*************************************************************************
+     * 9. STREAMING DE CHUNKS SANS RALENTISSEMENT EN AVANÇANT
+     *************************************************************************/
+    function clearAllChunks() {
+      for (const chunk of state.chunks.values()) {
+        if (chunk.opaqueMesh) {
+          scene.remove(chunk.opaqueMesh);
+          chunk.opaqueMesh.geometry.dispose();
+        }
+        if (chunk.transMesh) {
+          scene.remove(chunk.transMesh);
+          chunk.transMesh.geometry.dispose();
+        }
+      }
+      state.chunks.clear();
+      state.chunkQueue = [];
+    }
+
+    function pregenerateArea(wx, wz, radius = 3) {
+      const pcx = Math.floor(wx / CHUNK_SIZE);
+      const pcz = Math.floor(wz / CHUNK_SIZE);
+
+      for (let r = 0; r <= radius; r++) {
+        for (let dx = -r; dx <= r; dx++) {
+          for (let dz = -r; dz <= r; dz++) {
+            const cx = pcx + dx;
+            const cz = pcz + dz;
+            const key = chunkKey(cx, cz);
+            if (!state.chunks.has(key)) {
+              state.chunks.set(key, worldGen.generateChunkData(cx, cz));
+            }
+          }
+        }
+      }
+      for (let dx = -radius; dx <= radius; dx++) {
+        for (let dz = -radius; dz <= radius; dz++) {
+          const chunk = state.chunks.get(chunkKey(pcx + dx, pcz + dz));
+          if (chunk && chunk.dirty) buildChunkMesh(chunk);
+        }
       }
     }
 
-    let worldGen = new WorldGenerator(state.seed);
-
-    // Streaming de chunks avec budget adaptatif (zéro ralentissement en avançant)
     function updateChunkStreaming() {
       const pcx = Math.floor(state.player.pos.x / CHUNK_SIZE);
       const pcz = Math.floor(state.player.pos.z / CHUNK_SIZE);
       const rd = state.settings.renderDistance;
 
-      let budget = 3;
-      for (let dx = -rd; dx <= rd && budget > 0; dx++) {
-        for (let dz = -rd; dz <= rd && budget > 0; dz++) {
-          const cx = pcx + dx;
-          const cz = pcz + dz;
-          const key = `${cx},${cz}`;
-          if (!state.chunks.has(key)) {
-            state.chunks.set(key, worldGen.generateChunkData(cx, cz));
-            budget--;
+      for (const [key, chunk] of state.chunks.entries()) {
+        if (Math.abs(chunk.cx - pcx) > rd + 1 || Math.abs(chunk.cz - pcz) > rd + 1) {
+          if (chunk.opaqueMesh) {
+            scene.remove(chunk.opaqueMesh);
+            chunk.opaqueMesh.geometry.dispose();
+          }
+          if (chunk.transMesh) {
+            scene.remove(chunk.transMesh);
+            chunk.transMesh.geometry.dispose();
+          }
+          state.chunks.delete(key);
+        }
+      }
+
+      const fwdX = -Math.sin(state.player.yaw);
+      const fwdZ = -Math.cos(state.player.yaw);
+      const needed = [];
+
+      for (let r = 0; r <= rd; r++) {
+        for (let dx = -r; dx <= r; dx++) {
+          for (let dz = -r; dz <= r; dz++) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+            const cx = pcx + dx;
+            const cz = pcz + dz;
+            if (Math.abs(cx * CHUNK_SIZE) > WORLD_HALF_SIZE || Math.abs(cz * CHUNK_SIZE) > WORLD_HALF_SIZE) continue;
+            const key = chunkKey(cx, cz);
+            const existing = state.chunks.get(key);
+            if (!existing || existing.dirty) {
+              const dot = dx * fwdX + dz * fwdZ;
+              const score = (dx * dx + dz * dz) - dot * 3.0;
+              needed.push({ cx, cz, score });
+            }
+          }
+        }
+      }
+
+      needed.sort((a, b) => a.score - b.score);
+
+      const startTime = performance.now();
+      for (let i = 0; i < needed.length; i++) {
+        if (performance.now() - startTime > 4.5) break;
+        const { cx, cz } = needed[i];
+        const key = chunkKey(cx, cz);
+        let chunk = state.chunks.get(key);
+        if (!chunk) {
+          chunk = worldGen.generateChunkData(cx, cz);
+          state.chunks.set(key, chunk);
+        }
+        if (chunk.dirty) {
+          buildChunkMesh(chunk);
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 10. RAYCASTING VOXEL & TNT
+     *************************************************************************/
+    function raycastBlock(maxDist = 6.0) {
+      const origin = camera.position.clone();
+      const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).normalize();
+
+      let x = Math.floor(origin.x);
+      let y = Math.floor(origin.y);
+      let z = Math.floor(origin.z);
+
+      const stepX = dir.x > 0 ? 1 : -1;
+      const stepY = dir.y > 0 ? 1 : -1;
+      const stepZ = dir.z > 0 ? 1 : -1;
+
+      const tDeltaX = dir.x !== 0 ? Math.abs(1 / dir.x) : 1e9;
+      const tDeltaY = dir.y !== 0 ? Math.abs(1 / dir.y) : 1e9;
+      const tDeltaZ = dir.z !== 0 ? Math.abs(1 / dir.z) : 1e9;
+
+      let tMaxX = dir.x !== 0 ? ((dir.x > 0 ? (x + 1 - origin.x) : (origin.x - x)) * tDeltaX) : 1e9;
+      let tMaxY = dir.y !== 0 ? ((dir.y > 0 ? (y + 1 - origin.y) : (origin.y - y)) * tDeltaY) : 1e9;
+      let tMaxZ = dir.z !== 0 ? ((dir.z > 0 ? (z + 1 - origin.z) : (origin.z - z)) * tDeltaZ) : 1e9;
+
+      let nx = 0, ny = 0, nz = 0;
+      let dist = 0;
+
+      while (dist <= maxDist) {
+        const id = getBlockWorld(x, y, z);
+        if (id !== BLOCK.AIR && id !== BLOCK.WATER && id !== BLOCK.LAVA) {
+          return { x, y, z, id, normal: { x: nx, y: ny, z: nz } };
+        }
+        if (tMaxX < tMaxY) {
+          if (tMaxX < tMaxZ) { dist = tMaxX; x += stepX; tMaxX += tDeltaX; nx = -stepX; ny = 0; nz = 0; }
+          else { dist = tMaxZ; z += stepZ; tMaxZ += tDeltaZ; nx = 0; ny = 0; nz = -stepZ; }
+        } else {
+          if (tMaxY < tMaxZ) { dist = tMaxY; y += stepY; tMaxY += tDeltaY; nx = 0; ny = -stepY; nz = 0; }
+          else { dist = tMaxZ; z += stepZ; tMaxZ += tDeltaZ; nx = 0; ny = 0; nz = -stepZ; }
+        }
+      }
+      return null;
+    }
+
+    function igniteTnt(wx, wy, wz) {
+      setBlockWorld(wx, wy, wz, BLOCK.AIR);
+      sound.playTone(300, 0.3, "sawtooth", 600, 0.3);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), new THREE.MeshBasicMaterial({ color: 0xdd4433 }));
+      mesh.position.set(wx + 0.5, wy + 0.5, wz + 0.5);
+      scene.add(mesh);
+      state.activeTnts.push({ mesh, x: wx + 0.5, y: wy + 0.5, z: wz + 0.5, timer: 2.8 });
+    }
+
+    function updateTnts(dt) {
+      for (let i = state.activeTnts.length - 1; i >= 0; i--) {
+        const t = state.activeTnts[i];
+        t.timer -= dt;
+        t.mesh.material.color.setHex(Math.floor(t.timer * 8) % 2 === 0 ? 0xffffff : 0xdd4433);
+        if (t.timer <= 0) {
+          scene.remove(t.mesh);
+          t.mesh.geometry.dispose();
+          state.activeTnts.splice(i, 1);
+          sound.playExplosion();
+
+          const cx = Math.floor(t.x), cy = Math.floor(t.y), cz = Math.floor(t.z);
+          const rad = 3;
+          for (let dx = -rad; dx <= rad; dx++) {
+            for (let dy = -rad; dy <= rad; dy++) {
+              for (let dz = -rad; dz <= rad; dz++) {
+                if (dx * dx + dy * dy + dz * dz <= rad * rad + 1) {
+                  const bid = getBlockWorld(cx + dx, cy + dy, cz + dz);
+                  if (bid !== BLOCK.BEDROCK && bid !== BLOCK.OBSIDIAN) {
+                    if (bid === BLOCK.TNT) igniteTnt(cx + dx, cy + dy, cz + dz);
+                    else setBlockWorld(cx + dx, cy + dy, cz + dz, BLOCK.AIR);
+                  }
+                }
+              }
+            }
+          }
+          const dPlayer = state.player.pos.distanceTo(new THREE.Vector3(t.x, t.y, t.z));
+          if (dPlayer < 5 && state.gamemode === "survival") damagePlayer(Math.round((5 - dPlayer) * 3));
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 11. CRÉATURES & MODÉLISATION 3D
+     *************************************************************************/
+    const MOB_SPECS = Object.assign({
+      cochon: { name: "Cochon", hostile: false, hp: 10, bodyCol: 0xe8a5a8, headCol: 0xf0b2b5, scale: 0.9, speed: 2.2, quad: true },
+      mouton: { name: "Mouton", hostile: false, hp: 8, bodyCol: 0xe6e4df, headCol: 0xc9b8a8, scale: 0.95, speed: 2.1, quad: true },
+      vache: { name: "Vache", hostile: false, hp: 10, bodyCol: 0x5c4230, headCol: 0x6e503b, scale: 1.05, speed: 2.0, quad: true },
+      poulet: { name: "Poulet", hostile: false, hp: 4, bodyCol: 0xf5f5f5, headCol: 0xeeeeee, scale: 0.6, speed: 2.5, quad: true },
+      zombie: { name: "Zombie", hostile: true, hp: 20, bodyCol: 0x3b6e8c, headCol: 0x548249, scale: 1.0, speed: 2.9, quad: false },
+      squelette: { name: "Squelette", hostile: true, hp: 20, bodyCol: 0xcbcbcb, headCol: 0xdcdcdc, scale: 1.0, speed: 3.0, quad: false },
+      creeper: { name: "Creeper", hostile: true, hp: 20, bodyCol: 0x4ca344, headCol: 0x56b34d, scale: 1.0, speed: 2.8, quad: false },
+      araignee: { name: "Araignée", hostile: true, hp: 16, bodyCol: 0x363138, headCol: 0x453d47, scale: 0.85, speed: 3.6, quad: true },
+      golem: { name: "Golem de fer", hostile: false, hp: 50, bodyCol: 0xc4bfb6, headCol: 0xd1ccc2, scale: 1.45, speed: 1.8, quad: false },
+      slime: { name: "Slime", hostile: true, hp: 12, bodyCol: 0x66b856, headCol: 0x76cc66, scale: 0.9, speed: 2.4, quad: true },
+      ethere: { name: "Créature Éthérée", hostile: false, hp: 24, bodyCol: 0x68c4c2, headCol: 0x9ce6e4, scale: 1.1, speed: 2.7, quad: false }
+    }, window.VP_ENTITIES_EXTRA ? window.VP_ENTITIES_EXTRA.MOB_SPECS : {});
+
+    function spawnMob(typeKey, x, y, z) {
+      const spec = MOB_SPECS[typeKey] || MOB_SPECS.cochon;
+      let built;
+      if (window.VP_ENTITIES_EXTRA && window.VP_ENTITIES_EXTRA.buildDetailedMobMesh) {
+        built = window.VP_ENTITIES_EXTRA.buildDetailedMobMesh(THREE, spec);
+      } else {
+        const group = new THREE.Group();
+        const s = spec.scale;
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.65 * s, 0.75 * s, 0.45 * s), new THREE.MeshBasicMaterial({ color: spec.bodyCol }));
+        body.position.y = 0.75 * s;
+        group.add(body);
+        built = { group, legs: [] };
+      }
+
+      built.group.position.set(x, y, z);
+      scene.add(built.group);
+
+      const mob = {
+        type: typeKey,
+        spec,
+        mesh: built.group,
+        legs: built.legs,
+        pos: built.group.position,
+        velY: 0,
+        hp: spec.hp,
+        yaw: Math.random() * Math.PI * 2,
+        aiTimer: 1 + Math.random() * 2,
+        fuseTimer: 0
+      };
+      state.mobs.push(mob);
+      return mob;
+    }
+
+    function updateMobs(dt) {
+      const pPos = state.player.pos;
+      for (let i = state.mobs.length - 1; i >= 0; i--) {
+        const m = state.mobs[i];
+        const distToPlayer = m.pos.distanceTo(pPos);
+
+        if (distToPlayer > 95) {
+          scene.remove(m.mesh);
+          state.mobs.splice(i, 1);
+          continue;
+        }
+
+        m.aiTimer -= dt;
+        const aggro = m.spec.hostile && state.gamemode === "survival" && distToPlayer < 16;
+
+        if (aggro) {
+          m.yaw = Math.atan2(pPos.x - m.pos.x, pPos.z - m.pos.z);
+        } else if (m.aiTimer <= 0) {
+          m.yaw += (Math.random() - 0.5) * 2.5;
+          m.aiTimer = 1.5 + Math.random() * 2.5;
+        }
+
+        const moving = aggro || (m.aiTimer > 0.6);
+        if (moving) {
+          const speed = m.spec.speed * (aggro ? 1.15 : 0.65);
+          const nx = m.pos.x + Math.sin(m.yaw) * speed * dt;
+          const nz = m.pos.z + Math.cos(m.yaw) * speed * dt;
+
+          const footBlock = getBlockWorld(Math.floor(nx), Math.floor(m.pos.y + 0.1), Math.floor(nz));
+          const headBlock = getBlockWorld(Math.floor(nx), Math.floor(m.pos.y + 1.1), Math.floor(nz));
+
+          if (!isOpaqueBlock(footBlock) && !isOpaqueBlock(headBlock)) {
+            m.pos.x = nx;
+            m.pos.z = nz;
+          } else if (!isOpaqueBlock(headBlock)) {
+            m.velY = 6.2;
+          } else {
+            m.yaw += Math.PI * 0.6;
+          }
+
+          if (m.legs && m.legs.length >= 4) {
+            const swing = Math.sin(performance.now() * 0.01) * 0.55;
+            m.legs[0].rotation.x = swing;
+            m.legs[3].rotation.x = swing;
+            m.legs[1].rotation.x = -swing;
+            m.legs[2].rotation.x = -swing;
+          }
+        }
+
+        m.velY -= GRAVITY * dt;
+        m.pos.y += m.velY * dt;
+        const groundY = Math.floor(m.pos.y);
+        if (isOpaqueBlock(getBlockWorld(Math.floor(m.pos.x), groundY, Math.floor(m.pos.z)))) {
+          m.pos.y = groundY + 1;
+          m.velY = 0;
+        }
+
+        m.mesh.rotation.y = m.yaw;
+
+        if (aggro && distToPlayer < 1.85) {
+          if (m.type === "creeper") {
+            m.fuseTimer += dt;
+            m.mesh.scale.setScalar(1 + Math.sin(m.fuseTimer * 25) * 0.12);
+            if (m.fuseTimer > 1.3) {
+              scene.remove(m.mesh);
+              state.mobs.splice(i, 1);
+              igniteTnt(Math.floor(m.pos.x), Math.floor(m.pos.y), Math.floor(m.pos.z));
+              continue;
+            }
+          } else if (m.aiTimer <= 0) {
+            damagePlayer(3);
+            m.aiTimer = 1.1;
           }
         }
       }
     }
 
     /*************************************************************************
-     * 3. GESTION DES BOUTONS ET INTERFACES (100% FONCTIONNEL)
+     * 12. PHYSIQUE DU JOUEUR & INTERACTIONS
      *************************************************************************/
-    window.quickPlayInstant = function() {
-      document.getElementById("main-menu").style.display = "none";
-      document.getElementById("hud").style.display = "block";
-      state.running = true;
-      state.player.pos.set(0.5, worldGen.getSurfaceHeight(0, 0) + 2, 0.5);
-      renderHotbar();
-      try { renderer.domElement.requestPointerLock(); } catch(e){}
-    };
+    function checkPlayerCollision(px, py, pz) {
+      if (state.gamemode === "spectator") return false;
+      const minX = Math.floor(px - PLAYER_RADIUS), maxX = Math.floor(px + PLAYER_RADIUS);
+      const minY = Math.floor(py), maxY = Math.floor(py + PLAYER_HEIGHT);
+      const minZ = Math.floor(pz - PLAYER_RADIUS), maxZ = Math.floor(pz + PLAYER_RADIUS);
 
-    window.openWorldsScreen = function() {
-      window.closeSubScreens();
-      document.getElementById("worlds-screen").classList.add("active");
-    };
-
-    window.openCreateWorldScreen = function() {
-      window.closeSubScreens();
-      document.getElementById("create-world-screen").classList.add("active");
-    };
-
-    window.openPacksModsScreen = function() {
-      window.closeSubScreens();
-      document.getElementById("packs-mods-screen").classList.add("active");
-    };
-
-    window.openSettingsScreen = function() {
-      window.closeSubScreens();
-      document.getElementById("settings-screen").classList.add("active");
-    };
-
-    window.closeSubScreens = function() {
-      document.querySelectorAll(".mc-modal-overlay").forEach(el => el.classList.remove("active"));
-    };
-
-    window.resumeGame = function() {
-      document.getElementById("pause-menu").classList.remove("active");
-      state.paused = false;
-    };
-
-    window.quitToTitle = function() {
-      location.reload();
-    };
-
-    window.respawnPlayer = function() {
-      document.getElementById("death-screen").style.display = "none";
-      state.player.pos.set(0.5, 65, 0.5);
-    };
-
-    window.confirmCreateWorld = function() {
-      window.quickPlayInstant();
-    };
-
-    window.playSelectedWorld = function() {
-      window.quickPlayInstant();
-    };
-
-    window.deleteSelectedWorld = function() {};
-
-    window.toggleInventory = function(force) {
-      state.inventoryOpen = typeof force === "boolean" ? force : !state.inventoryOpen;
-      document.getElementById("inventory-screen").style.display = state.inventoryOpen ? "flex" : "none";
-      if (state.inventoryOpen) {
-        try { document.exitPointerLock(); } catch(e){}
-        renderCatalog();
-      } else {
-        try { renderer.domElement.requestPointerLock(); } catch(e){}
+      for (let x = minX; x <= maxX; x++) {
+        for (let y = minY; y <= maxY; y++) {
+          for (let z = minZ; z <= maxZ; z++) {
+            const bid = getBlockWorld(x, y, z);
+            if (bid !== BLOCK.AIR && BLOCK_DEFS[bid] && BLOCK_DEFS[bid].solid) return true;
+          }
+        }
       }
-    };
+      return false;
+    }
 
-    function renderCatalog() {
-      const grid = document.getElementById("catalog-grid");
-      grid.innerHTML = "";
-      Object.entries(BLOCK_DEFS).forEach(([id, def]) => {
-        const cell = document.createElement("div");
-        cell.className = "mc-inv-slot";
-        cell.title = def.name;
-        cell.innerHTML = `<span style="font-size:7px; color:#222;">${def.name.slice(0,6)}</span>`;
-        cell.onclick = () => {
-          state.player.hotbar[state.player.selectedSlot] = { id: Number(id), count: 64 };
+    function damagePlayer(amount) {
+      if (state.gamemode !== "survival" || amount <= 0) return;
+      state.player.health = Math.max(0, state.player.health - amount);
+      sound.playHurt();
+      const flash = document.getElementById("damage-flash");
+      flash.style.opacity = "1";
+      setTimeout(() => { flash.style.opacity = "0"; }, 220);
+      updateStatusBarsUI();
+
+      if (state.player.health <= 0) {
+        try { document.exitPointerLock(); } catch(e){}
+        document.getElementById("death-score").textContent = state.player.score;
+        document.getElementById("death-screen").style.display = "flex";
+      }
+    }
+
+    function respawnPlayer() {
+      document.getElementById("death-screen").style.display = "none";
+      state.player.health = 20;
+      state.player.hunger = 20;
+      const sy = worldGen.getSurfaceHeight(0, 0) + 2;
+      state.player.pos.set(0.5, sy, 0.5);
+      state.player.vel.set(0, 0, 0);
+      pregenerateArea(0, 0, 3);
+      updateStatusBarsUI();
+      requestPointerLockSafe();
+    }
+
+    let stepTimer = 0;
+    function updatePlayerPhysics(dt) {
+      const p = state.player;
+      const inWater = getBlockWorld(Math.floor(p.pos.x), Math.floor(p.pos.y + 0.5), Math.floor(p.pos.z)) === BLOCK.WATER;
+      const inLava = getBlockWorld(Math.floor(p.pos.x), Math.floor(p.pos.y + 0.5), Math.floor(p.pos.z)) === BLOCK.LAVA;
+
+      if (inLava && state.gamemode === "survival" && Math.random() < dt * 3) damagePlayer(2);
+
+      const forward = new THREE.Vector3(-Math.sin(p.yaw), 0, -Math.cos(p.yaw));
+      const right = new THREE.Vector3(Math.cos(p.yaw), 0, -Math.sin(p.yaw));
+
+      let moveX = 0, moveZ = 0;
+      if (state.keys["KeyW"] || state.keys["ArrowUp"]) { moveX += forward.x; moveZ += forward.z; }
+      if (state.keys["KeyS"] || state.keys["ArrowDown"]) { moveX -= forward.x; moveZ -= forward.z; }
+      if (state.keys["KeyD"] || state.keys["ArrowRight"]) { moveX += right.x; moveZ += right.z; }
+      if (state.keys["KeyA"] || state.keys["ArrowLeft"]) { moveX -= right.x; moveZ -= right.z; }
+
+      const len = Math.hypot(moveX, moveZ);
+      if (len > 0) { moveX /= len; moveZ /= len; }
+
+      const sprint = state.keys["ControlLeft"] || state.keys["ControlRight"];
+      const baseSpeed = (p.flying ? 13.5 : (sprint ? 6.8 : 4.6)) * (inWater ? 0.55 : 1.0);
+
+      p.vel.x = moveX * baseSpeed;
+      p.vel.z = moveZ * baseSpeed;
+
+      if (p.flying || state.gamemode === "spectator") {
+        p.vel.y = 0;
+        if (state.keys["Space"]) p.vel.y = 9.5;
+        if (state.keys["ShiftLeft"] || state.keys["ShiftRight"]) p.vel.y = -9.5;
+        p.fallStartY = null;
+      } else if (inWater) {
+        p.vel.y = Math.max(p.vel.y - GRAVITY * 0.25 * dt, -3.5);
+        if (state.keys["Space"]) p.vel.y = 4.6;
+        p.fallStartY = null;
+      } else {
+        p.vel.y -= GRAVITY * dt;
+        if (state.keys["Space"] && p.onGround) {
+          p.vel.y = JUMP_VELOCITY;
+          p.onGround = false;
+        }
+      }
+
+      const nextX = THREE.MathUtils.clamp(p.pos.x + p.vel.x * dt, -WORLD_HALF_SIZE + 2, WORLD_HALF_SIZE - 2);
+      if (!checkPlayerCollision(nextX, p.pos.y, p.pos.z)) p.pos.x = nextX;
+
+      const nextZ = THREE.MathUtils.clamp(p.pos.z + p.vel.z * dt, -WORLD_HALF_SIZE + 2, WORLD_HALF_SIZE - 2);
+      if (!checkPlayerCollision(p.pos.x, p.pos.y, nextZ)) p.pos.z = nextZ;
+
+      const nextY = p.pos.y + p.vel.y * dt;
+      if (!checkPlayerCollision(p.pos.x, nextY, p.pos.z)) {
+        if (!p.onGround && p.vel.y < 0 && p.fallStartY === null) p.fallStartY = p.pos.y;
+        p.pos.y = nextY;
+        p.onGround = false;
+      } else {
+        if (p.vel.y < 0) {
+          p.onGround = true;
+          if (p.fallStartY !== null) {
+            const fallDist = p.fallStartY - p.pos.y;
+            if (fallDist > 3.5 && state.gamemode === "survival") damagePlayer(Math.floor(fallDist - 3));
+            p.fallStartY = null;
+          }
+        }
+        p.vel.y = 0;
+      }
+
+      if (p.onGround && len > 0.1) {
+        stepTimer += dt * (sprint ? 1.4 : 1.0);
+        if (stepTimer > 0.38) { sound.playStep(); stepTimer = 0; }
+      }
+
+      camera.position.set(p.pos.x, p.pos.y + 1.56, p.pos.z);
+      camera.rotation.order = "YXZ";
+      camera.rotation.y = p.yaw;
+      camera.rotation.x = p.pitch;
+    }
+
+    document.addEventListener("mousemove", (e) => {
+      if (document.pointerLockElement !== renderer.domElement) return;
+      const sens = 0.0022 * state.settings.sensitivity;
+      state.player.yaw -= e.movementX * sens;
+      state.player.pitch -= e.movementY * sens;
+      const maxPitch = Math.PI * 0.494;
+      state.player.pitch = Math.max(-maxPitch, Math.min(maxPitch, state.player.pitch));
+    });
+
+    let isLeftMouseDown = false;
+    renderer.domElement.addEventListener("mousedown", (e) => {
+      if (!state.running || state.paused || state.inventoryOpen || state.chatOpen) return;
+      if (document.pointerLockElement !== renderer.domElement) {
+        requestPointerLockSafe();
+        return;
+      }
+      if (e.button === 0) { isLeftMouseDown = true; handlePrimaryAction(); }
+      else if (e.button === 2) handleSecondaryAction();
+    });
+
+    window.addEventListener("mouseup", (e) => {
+      if (e.button === 0) {
+        isLeftMouseDown = false;
+        state.mining.progress = 0;
+        document.getElementById("mining-bar-wrap").style.display = "none";
+      }
+    });
+
+    window.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    function handlePrimaryAction() {
+      const lookDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      for (let i = state.mobs.length - 1; i >= 0; i--) {
+        const m = state.mobs[i];
+        const toMob = m.pos.clone().add(new THREE.Vector3(0, 0.8, 0)).sub(camera.position);
+        const dist = toMob.length();
+        if (dist < 4.2 && toMob.normalize().dot(lookDir) > 0.88) {
+          const held = state.player.hotbar[state.player.selectedSlot];
+          const dmg = (held && SPECIAL_ITEMS[held.id]?.damage) || 3;
+          m.hp -= dmg;
+          m.velY = 4.2;
+          sound.playHurt();
+          if (m.hp <= 0) {
+            scene.remove(m.mesh);
+            state.mobs.splice(i, 1);
+            state.player.score += 10;
+            sound.playPop();
+          }
+          return;
+        }
+      }
+
+      const hit = raycastBlock(6.0);
+      if (hit && state.gamemode === "creative" && hit.id !== BLOCK.BEDROCK) {
+        setBlockWorld(hit.x, hit.y, hit.z, BLOCK.AIR);
+        sound.playBreak();
+      }
+    }
+
+    function updateMining(dt) {
+      if (!isLeftMouseDown || state.gamemode !== "survival" || !state.running || state.paused) {
+        document.getElementById("mining-bar-wrap").style.display = "none";
+        return;
+      }
+      const hit = raycastBlock(6.0);
+      if (!hit || hit.id === BLOCK.BEDROCK) {
+        state.mining.targetKey = null;
+        state.mining.progress = 0;
+        document.getElementById("mining-bar-wrap").style.display = "none";
+        return;
+      }
+
+      const key = `${hit.x},${hit.y},${hit.z}`;
+      if (state.mining.targetKey !== key) { state.mining.targetKey = key; state.mining.progress = 0; }
+
+      const held = state.player.hotbar[state.player.selectedSlot];
+      const toolSpeed = (held && SPECIAL_ITEMS[held.id]?.miningSpeed) || 1.0;
+      const hardness = BLOCK_DEFS[hit.id]?.hardness || 1.0;
+
+      state.mining.progress += (dt * toolSpeed) / hardness;
+      const barWrap = document.getElementById("mining-bar-wrap");
+      const barFill = document.getElementById("mining-bar-fill");
+      barWrap.style.display = "block";
+      barFill.style.width = `${Math.min(100, state.mining.progress * 100)}%`;
+
+      if (state.mining.progress >= 1.0) {
+        const brokenId = hit.id;
+        setBlockWorld(hit.x, hit.y, hit.z, BLOCK.AIR);
+        sound.playBreak();
+        giveItemToPlayer(brokenId, 1);
+        state.mining.progress = 0;
+        barWrap.style.display = "none";
+      }
+    }
+
+    function handleSecondaryAction() {
+      const hit = raycastBlock(6.0);
+      const slot = state.player.hotbar[state.player.selectedSlot];
+
+      if (hit) {
+        if (hit.id === BLOCK.TNT) { igniteTnt(hit.x, hit.y, hit.z); return; }
+        if (hit.id === BLOCK.CRAFTING_TABLE) { toggleInventory(true); return; }
+      }
+
+      if (!slot) return;
+      const spec = SPECIAL_ITEMS[slot.id];
+
+      if (spec) {
+        if (spec.type === "food") {
+          state.player.health = Math.min(20, state.player.health + spec.heal);
+          state.player.hunger = Math.min(20, state.player.hunger + 6);
+          sound.playPop();
+          updateStatusBarsUI();
+          if (state.gamemode !== "creative") consumeSelectedSlot();
+          return;
+        }
+        if (spec.type === "wand") {
+          const farHit = raycastBlock(42.0);
+          if (farHit) {
+            state.player.pos.set(farHit.x + 0.5, farHit.y + 1.1, farHit.z + 0.5);
+            sound.playPop();
+            addChatMessage("Téléportation éclair !", "#d088ff");
+          }
+          return;
+        }
+        if (spec.type === "spawn" && hit) {
+          spawnMob(spec.mob, hit.x + hit.normal.x + 0.5, hit.y + hit.normal.y, hit.z + hit.normal.z + 0.5);
+          sound.playPop();
+          if (state.gamemode !== "creative") consumeSelectedSlot();
+          return;
+        }
+        return;
+      }
+
+      if (hit && state.gamemode !== "adventure" && state.gamemode !== "spectator") {
+        const px = hit.x + hit.normal.x;
+        const py = hit.y + hit.normal.y;
+        const pz = hit.z + hit.normal.z;
+
+        const overlaps = (px + 1 > state.player.pos.x - PLAYER_RADIUS && px < state.player.pos.x + PLAYER_RADIUS &&
+                          py + 1 > state.player.pos.y && py < state.player.pos.y + PLAYER_HEIGHT &&
+                          pz + 1 > state.player.pos.z - PLAYER_RADIUS && pz < state.player.pos.z + PLAYER_RADIUS);
+        if (!overlaps) {
+          setBlockWorld(px, py, pz, slot.id);
+          sound.playPlace();
+          if (state.gamemode !== "creative") consumeSelectedSlot();
+        }
+      }
+    }
+
+    function consumeSelectedSlot() {
+      const s = state.player.hotbar[state.player.selectedSlot];
+      if (!s) return;
+      s.count--;
+      if (s.count <= 0) state.player.hotbar[state.player.selectedSlot] = null;
+      renderHotbar();
+    }
+
+    function giveItemToPlayer(id, count = 1) {
+      for (let i = 0; i < 9; i++) {
+        if (state.player.hotbar[i] && state.player.hotbar[i].id === id && state.player.hotbar[i].count < 64) {
+          state.player.hotbar[i].count = Math.min(64, state.player.hotbar[i].count + count);
           renderHotbar();
-        };
-        grid.appendChild(cell);
-      });
+          return;
+        }
+      }
+      for (let i = 0; i < 9; i++) {
+        if (!state.player.hotbar[i]) {
+          state.player.hotbar[i] = { id, count };
+          renderHotbar();
+          return;
+        }
+      }
+      for (let i = 0; i < 27; i++) {
+        if (state.player.bag[i] && state.player.bag[i].id === id && state.player.bag[i].count < 64) {
+          state.player.bag[i].count = Math.min(64, state.player.bag[i].count + count);
+          return;
+        }
+      }
+      for (let i = 0; i < 27; i++) {
+        if (!state.player.bag[i]) {
+          state.player.bag[i] = { id, count };
+          return;
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 13. CYCLE JOUR / NUIT, CIEL & BROUILLARD
+     *************************************************************************/
+    function updateSkyAndFog(dt) {
+      state.timeOfDay = (state.timeOfDay + dt * 20) % 24000;
+      const angle = ((state.timeOfDay - 6000) / 24000) * Math.PI * 2;
+      const sunY = Math.cos(angle);
+
+      skyGroup.position.copy(camera.position);
+      cloudsGroup.position.x = camera.position.x + ((performance.now() * 0.0025) % 240);
+      cloudsGroup.position.z = camera.position.z;
+      cloudsGroup.visible = state.settings.cloudsEnabled;
+
+      const orbitR = 165;
+      sunMesh.position.set(Math.sin(angle) * orbitR, Math.cos(angle) * orbitR, -35);
+      sunMesh.lookAt(camera.position);
+      moonMesh.position.set(-Math.sin(angle) * orbitR, -Math.cos(angle) * orbitR, 35);
+      moonMesh.lookAt(camera.position);
+
+      const dayFactor = THREE.MathUtils.clamp((sunY + 0.25) / 0.65, 0, 1);
+      const sunsetFactor = Math.max(0, 1 - Math.abs(sunY) * 4.5);
+
+      const skyColor = new THREE.Color(0x0b1021).lerp(new THREE.Color(0x7fb4eb), dayFactor);
+      if (sunsetFactor > 0) skyColor.lerp(new THREE.Color(0xd97a54), sunsetFactor * 0.45);
+
+      scene.background.copy(skyColor);
+      fog.color.copy(skyColor);
+
+      const maxViewDist = state.settings.renderDistance * CHUNK_SIZE * 0.92;
+      fog.near = maxViewDist * 0.32;
+      fog.far = maxViewDist;
+      camera.far = maxViewDist + 95;
+      camera.updateProjectionMatrix();
+
+      starMat.opacity = THREE.MathUtils.clamp(1 - dayFactor * 1.4, 0, 0.9);
+    }
+
+    /*************************************************************************
+     * 14. INTERFACES HUD, SAC VIDE & CATALOGUE CRÉATIF
+     *************************************************************************/
+    function createItemIconHTML(id) {
+      if (SPECIAL_ITEMS[id]) {
+        const sp = SPECIAL_ITEMS[id];
+        const symbol = sp.type === "tool" ? "&#9935;" : (sp.type === "weapon" ? "&#9876;" : (sp.type === "food" ? "&#127822;" : (sp.type === "wand" ? "&#10024;" : "&#129370;")));
+        return `<span style="font-size:18px; color:${sp.color}; text-shadow:1px 1px 0 #000;">${symbol}</span>`;
+      }
+      const def = BLOCK_DEFS[id];
+      if (!def) return "";
+      const texArr = def.tex || [3, 3, 3];
+      const texIdx = texArr[1];
+      const col = texIdx % ATLAS_COLS;
+      const row = Math.floor(texIdx / ATLAS_COLS);
+      const bgX = (col / (ATLAS_COLS - 1)) * 100;
+      const bgY = (row / (ATLAS_ROWS - 1)) * 100;
+      const dataUrl = atlas.canvas.toDataURL();
+      const tintFilter = (id === BLOCK.GRASS || id === BLOCK.LEAVES) ? "sepia(0.55) hue-rotate(55deg) saturate(1.2)" : "none";
+      return `<div style="width:74%; height:74%; background-image:url(${dataUrl}); background-size:${ATLAS_COLS * 100}% ${ATLAS_ROWS * 100}%; background-position:${bgX}% ${bgY}%; filter:${tintFilter}; box-shadow: inset -2px -2px 0 rgba(0,0,0,0.35);"></div>`;
     }
 
     function renderHotbar() {
@@ -764,22 +2599,794 @@
         const div = document.createElement("div");
         div.className = "hotbar-slot" + (i === state.player.selectedSlot ? " active" : "");
         if (slot) {
-          div.innerHTML = `<span style="font-size:8px;">${slot.id}</span><span class="slot-count">${slot.count}</span>`;
+          div.innerHTML = createItemIconHTML(slot.id) + (slot.count > 1 ? `<span class="slot-count">${slot.count}</span>` : "");
         }
         hb.appendChild(div);
       }
+
+      const active = state.player.hotbar[state.player.selectedSlot];
+      const lbl = document.getElementById("held-item-label");
+      if (active) {
+        lbl.textContent = BLOCK_DEFS[active.id]?.name || SPECIAL_ITEMS[active.id]?.name || "";
+        lbl.style.opacity = "1";
+        clearTimeout(lbl._t);
+        lbl._t = setTimeout(() => { lbl.style.opacity = "0"; }, 1800);
+      }
     }
 
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "KeyE" && state.running) {
-        window.toggleInventory();
+    function updateStatusBarsUI() {
+      const bars = document.getElementById("status-bars");
+      const xpWrap = document.getElementById("xp-bar-wrap");
+      const isSurvival = state.gamemode === "survival";
+      bars.style.display = isSurvival ? "flex" : "none";
+      xpWrap.style.display = isSurvival ? "block" : "none";
+
+      if (!isSurvival) return;
+      const heartsRow = document.getElementById("hearts-row");
+      const hungerRow = document.getElementById("hunger-row");
+      heartsRow.innerHTML = "";
+      hungerRow.innerHTML = "";
+
+      for (let i = 0; i < 10; i++) {
+        const full = state.player.health >= (i + 1) * 2;
+        const half = !full && state.player.health === i * 2 + 1;
+        const col = full ? "#e62222" : (half ? "#e67777" : "#3a3a3a");
+        heartsRow.innerHTML += `<span style="color:${col}; font-size:13px; text-shadow:1px 1px 0 #000;">&#10084;</span>`;
+
+        const hFull = state.player.hunger >= (i + 1) * 2;
+        const hCol = hFull ? "#c97b38" : "#3a3a3a";
+        hungerRow.innerHTML += `<span style="color:${hCol}; font-size:12px; text-shadow:1px 1px 0 #000;">&#127831;</span>`;
       }
+    }
+
+    const craftSlots = [null, null, null, null];
+    let craftOutput = null;
+
+    function toggleInventory(force) {
+      state.inventoryOpen = typeof force === "boolean" ? force : !state.inventoryOpen;
+      const screen = document.getElementById("inventory-screen");
+      screen.style.display = state.inventoryOpen ? "flex" : "none";
+
+      if (state.inventoryOpen) {
+        try { document.exitPointerLock(); } catch(e){}
+        renderBagGrid();
+        renderInventoryCatalog();
+        renderCraftGrid();
+      } else {
+        requestPointerLockSafe();
+      }
+    }
+
+    function renderBagGrid() {
+      const grid = document.getElementById("bag-grid");
+      grid.innerHTML = "";
+      for (let i = 0; i < 27; i++) {
+        const item = state.player.bag[i];
+        const cell = document.createElement("div");
+        cell.className = "mc-inv-slot";
+        if (item) {
+          cell.title = BLOCK_DEFS[item.id]?.name || SPECIAL_ITEMS[item.id]?.name || "";
+          cell.innerHTML = createItemIconHTML(item.id) + (item.count > 1 ? `<span class="slot-count">${item.count}</span>` : "");
+          cell.onclick = () => {
+            const temp = state.player.hotbar[state.player.selectedSlot];
+            state.player.hotbar[state.player.selectedSlot] = item;
+            state.player.bag[i] = temp;
+            renderBagGrid();
+            renderHotbar();
+            sound.playPop();
+          };
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderInventoryCatalog() {
+      const sec = document.getElementById("creative-catalog-section");
+      sec.style.display = state.gamemode === "creative" ? "block" : "none";
+
+      const grid = document.getElementById("catalog-grid");
+      grid.innerHTML = "";
+      const allIds = [
+        ...Object.keys(BLOCK_DEFS).map(Number).filter(id => id !== BLOCK.AIR && id !== BLOCK.WATER && id !== BLOCK.LAVA && id !== BLOCK.BEDROCK),
+        ...Object.keys(SPECIAL_ITEMS)
+      ];
+
+      for (const id of allIds) {
+        const name = BLOCK_DEFS[id]?.name || SPECIAL_ITEMS[id]?.name || id;
+        const cell = document.createElement("div");
+        cell.className = "mc-inv-slot";
+        cell.title = name;
+        cell.innerHTML = createItemIconHTML(id);
+        cell.onclick = () => {
+          state.player.hotbar[state.player.selectedSlot] = { id, count: SPECIAL_ITEMS[id] ? 1 : 64 };
+          renderHotbar();
+          sound.playPop();
+        };
+        grid.appendChild(cell);
+      }
+    }
+
+    function evaluateCraft() {
+      const filled = craftSlots.filter(Boolean);
+      craftOutput = null;
+      if (filled.length === 1 && (filled[0] === BLOCK.OAK_LOG || filled[0] === BLOCK.BIRCH_LOG || filled[0] === BLOCK.SPRUCE_LOG)) {
+        craftOutput = { id: BLOCK.PLANKS, count: 4 };
+      } else if (filled.length === 4 && filled.every(x => x === BLOCK.PLANKS)) {
+        craftOutput = { id: BLOCK.CRAFTING_TABLE, count: 1 };
+      } else if (filled.length === 2 && filled.includes(BLOCK.COAL_ORE) && filled.includes(BLOCK.PLANKS)) {
+        craftOutput = { id: BLOCK.GLOWSTONE, count: 2 };
+      } else if (filled.length === 4 && filled.includes(BLOCK.SAND) && filled.includes(BLOCK.DIRT)) {
+        craftOutput = { id: BLOCK.TNT, count: 1 };
+      }
+    }
+
+    function renderCraftGrid() {
+      const cg = document.getElementById("craft-grid");
+      cg.innerHTML = "";
+      for (let i = 0; i < 4; i++) {
+        const slot = document.createElement("div");
+        slot.className = "mc-inv-slot";
+        slot.style.width = "42px";
+        slot.style.height = "42px";
+        if (craftSlots[i]) slot.innerHTML = createItemIconHTML(craftSlots[i]);
+        slot.onclick = () => {
+          if (craftSlots[i]) craftSlots[i] = null;
+          else {
+            const held = state.player.hotbar[state.player.selectedSlot];
+            if (held) craftSlots[i] = held.id;
+          }
+          evaluateCraft();
+          renderCraftGrid();
+        };
+        cg.appendChild(slot);
+      }
+
+      const res = document.getElementById("craft-result");
+      res.innerHTML = craftOutput ? createItemIconHTML(craftOutput.id) + `<span class="slot-count">${craftOutput.count}</span>` : "";
+      res.onclick = () => {
+        if (!craftOutput) return;
+        giveItemToPlayer(craftOutput.id, craftOutput.count);
+        for (let i = 0; i < 4; i++) craftSlots[i] = null;
+        craftOutput = null;
+        renderCraftGrid();
+        renderBagGrid();
+        sound.playPop();
+      };
+    }
+
+    let fpsFrames = 0, fpsLastTime = performance.now(), currentFps = 60;
+    function updateF3Overlay() {
+      fpsFrames++;
+      const now = performance.now();
+      if (now - fpsLastTime >= 500) {
+        currentFps = Math.round((fpsFrames * 1000) / (now - fpsLastTime));
+        fpsFrames = 0;
+        fpsLastTime = now;
+      }
+      if (!state.f3Open) return;
+
+      const p = state.player.pos;
+      const wx = Math.floor(p.x), wy = Math.floor(p.y), wz = Math.floor(p.z);
+      const cx = Math.floor(wx / CHUNK_SIZE), cz = Math.floor(wz / CHUNK_SIZE);
+      const biome = worldGen.getBiomeAt(wx, wz);
+
+      document.getElementById("f3-left").innerHTML = `
+        <div><span class="f3-line">VoxelPrime 26.12.03.00 (300k &times; 300k)</span></div>
+        <div><span class="f3-line">${currentFps} fps | Chunks actifs: ${state.chunks.size} (Rayon: ${state.settings.renderDistance})</span></div>
+        <div><span class="f3-line">XYZ: ${p.x.toFixed(2)} / ${p.y.toFixed(2)} / ${p.z.toFixed(2)}</span></div>
+        <div><span class="f3-line">Bloc: ${wx} ${wy} ${wz} | Chunk: ${cx} ${cz}</span></div>
+        <div><span class="f3-line">Biome: ${biome.name} (${biome.id})</span></div>
+        <div><span class="f3-line">Seed: ${state.seed} | Mode: ${state.gamemode}</span></div>
+      `;
+      document.getElementById("f3-right").innerHTML = `
+        <div><span class="f3-line">Blocs: ${Object.keys(BLOCK_DEFS).length} | Items: ${Object.keys(SPECIAL_ITEMS).length} | Entités: ${Object.keys(MOB_SPECS).length}</span></div>
+        <div><span class="f3-line">Créatures actives: ${state.mobs.length}</span></div>
+        <div><span class="f3-line">Heure: ${Math.floor(state.timeOfDay)} / 24000</span></div>
+      `;
+    }
+
+    /*************************************************************************
+     * 15. CONSOLE DE COMMANDES & CHAT
+     *************************************************************************/
+    const COMMAND_LIST = [
+      "/gamemode survival", "/gamemode creative", "/gamemode adventure", "/gamemode spectator",
+      "/tp ", "/time set day", "/time set noon", "/time set sunset", "/time set night",
+      "/summon ", "/give ", "/biome ", "/ocean", "/montagne", "/grotte", "/seed", "/heal", "/clear", "/help"
+    ];
+
+    function addChatMessage(text, color = "#ffffff") {
+      const box = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      div.className = "chat-msg";
+      div.style.color = color;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      setTimeout(() => { if (!state.chatOpen) div.style.opacity = "0.55"; }, 6500);
+    }
+
+    function openChat(prefill = "") {
+      state.chatOpen = true;
+      try { document.exitPointerLock(); } catch(e){}
+      const wrap = document.getElementById("chat-input-wrap");
+      const input = document.getElementById("chat-input");
+      wrap.style.display = "flex";
+      input.value = prefill;
+      input.focus();
+      updateAutocomplete();
+    }
+
+    function closeChat() {
+      state.chatOpen = false;
+      document.getElementById("chat-input-wrap").style.display = "none";
+      document.getElementById("chat-autocomplete").style.display = "none";
+      if (state.running && !state.paused && !state.inventoryOpen) requestPointerLockSafe();
+    }
+
+    function updateAutocomplete() {
+      const val = document.getElementById("chat-input").value.toLowerCase();
+      const ac = document.getElementById("chat-autocomplete");
+      if (!val.startsWith("/")) { ac.style.display = "none"; return; }
+      const matches = COMMAND_LIST.filter(c => c.startsWith(val)).slice(0, 5);
+      if (matches.length > 0) {
+        ac.style.display = "block";
+        ac.textContent = "Suggestions : " + matches.join("  |  ");
+      } else {
+        ac.style.display = "none";
+      }
+    }
+
+    document.getElementById("chat-input").addEventListener("input", updateAutocomplete);
+    document.getElementById("chat-input").addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Escape") closeChat();
+      else if (e.key === "Tab") {
+        e.preventDefault();
+        const val = e.target.value.toLowerCase();
+        const match = COMMAND_LIST.find(c => c.startsWith(val));
+        if (match) { e.target.value = match; updateAutocomplete(); }
+      } else if (e.key === "Enter") {
+        const raw = e.target.value.trim();
+        closeChat();
+        if (raw) {
+          if (raw.startsWith("/")) executeCommand(raw);
+          else addChatMessage(`<Joueur> ${raw}`);
+        }
+      }
+    });
+
+    function teleportPlayer(x, y, z) {
+      x = THREE.MathUtils.clamp(x, -WORLD_HALF_SIZE + 5, WORLD_HALF_SIZE - 5);
+      z = THREE.MathUtils.clamp(z, -WORLD_HALF_SIZE + 5, WORLD_HALF_SIZE - 5);
+      pregenerateArea(x, z, 3);
+      if (y === null || isNaN(y)) y = worldGen.getSurfaceHeight(Math.floor(x), Math.floor(z)) + 2;
+      state.player.pos.set(x, y, z);
+      state.player.vel.set(0, 0, 0);
+      addChatMessage(`Téléportation vers ${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)}`, "#77ff77");
+    }
+
+    function executeCommand(cmdStr) {
+      const parts = cmdStr.trim().split(/\s+/);
+      const cmd = parts[0].toLowerCase();
+
+      switch (cmd) {
+        case "/help":
+          addChatMessage("Commandes : /gamemode, /tp, /time set, /summon, /give, /biome, /seed, /heal, /clear", "#ffff77");
+          break;
+        case "/gamemode": {
+          const arg = (parts[1] || "").toLowerCase();
+          const map = { "0": "survival", "survival": "survival", "survie": "survival",
+                        "1": "creative", "creative": "creative", "creatif": "creative",
+                        "2": "adventure", "adventure": "adventure", "aventure": "adventure",
+                        "3": "spectator", "spectator": "spectator", "spectateur": "spectator" };
+          if (map[arg]) {
+            state.gamemode = map[arg];
+            state.player.flying = (state.gamemode === "creative" || state.gamemode === "spectator");
+            updateStatusBarsUI();
+            addChatMessage(`Mode de jeu défini sur : ${state.gamemode}`, "#77ff77");
+          }
+          break;
+        }
+        case "/tp": {
+          const x = parseFloat(parts[1]), y = parseFloat(parts[2]), z = parseFloat(parts[3]);
+          if (!isNaN(x) && !isNaN(z)) teleportPlayer(x, isNaN(y) ? null : y, z);
+          break;
+        }
+        case "/summon": {
+          const mobKey = (parts[1] || "cochon").toLowerCase();
+          if (MOB_SPECS[mobKey]) {
+            const dir = new THREE.Vector3(0, 0, -3).applyAxisAngle(new THREE.Vector3(0, 1, 0), state.player.yaw);
+            spawnMob(mobKey, state.player.pos.x + dir.x, state.player.pos.y + 0.5, state.player.pos.z + dir.z);
+            addChatMessage(`Invocation de : ${MOB_SPECS[mobKey].name}`, "#77ff77");
+          }
+          break;
+        }
+        case "/give": {
+          const query = (parts[1] || "").toLowerCase();
+          const qty = Math.min(64, Math.max(1, parseInt(parts[2], 10) || 64));
+          const foundEntry = Object.entries(BLOCK_DEFS).find(([k, v]) => v.name.toLowerCase().includes(query))
+            || Object.entries(SPECIAL_ITEMS).find(([k, v]) => v.name.toLowerCase().includes(query) || k.toLowerCase().includes(query));
+          if (foundEntry) {
+            const id = isNaN(Number(foundEntry[0])) ? foundEntry[0] : Number(foundEntry[0]);
+            giveItemToPlayer(id, qty);
+            addChatMessage(`Donné ${qty}x ${foundEntry[1].name}`, "#77ff77");
+          }
+          break;
+        }
+        case "/seed":
+          addChatMessage(`Graine du monde : [${state.seed}]`, "#77ff77");
+          break;
+        case "/heal":
+          state.player.health = 20; state.player.hunger = 20; updateStatusBarsUI();
+          break;
+        case "/clear":
+          state.player.hotbar = new Array(9).fill(null);
+          state.player.bag = new Array(27).fill(null);
+          renderHotbar();
+          break;
+      }
+    }
+
+    /*************************************************************************
+     * 16. GESTION DES MONDES SAUVEGARDÉS (LOCALSTORAGE)
+     *************************************************************************/
+    const STORAGE_KEY_WORLDS = "voxelprime_worlds_v1";
+    let selectedWorldId = null;
+    let newWorldModeIdx = 0;
+    let newWorldTypeIdx = 0;
+    const WORLD_MODES = [
+      { id: "survival", label: "Survie" },
+      { id: "creative", label: "Créatif" },
+      { id: "adventure", label: "Aventure" },
+      { id: "spectator", label: "Spectateur" }
+    ];
+    const WORLD_TYPES = [
+      { id: "default", label: "Par défaut" },
+      { id: "amplified", label: "Amplifié (Hautes Montagnes)" },
+      { id: "flat", label: "Monde Plat" }
+    ];
+
+    function loadSavedWorlds() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_WORLDS) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveWorldsList(list) {
+      try { localStorage.setItem(STORAGE_KEY_WORLDS, JSON.stringify(list)); }
+      catch (e) { console.warn("Sauvegarde limitée", e); }
+    }
+
+    function openWorldsScreen() {
+      closeSubScreens();
+      document.getElementById("worlds-screen").classList.add("active");
+      renderWorldsList();
+    }
+
+    function renderWorldsList() {
+      const list = loadSavedWorlds();
+      const box = document.getElementById("worlds-list");
+      box.innerHTML = "";
+      selectedWorldId = list.length > 0 ? list[0].id : null;
+
+      if (list.length === 0) {
+        box.innerHTML = `<div style="text-align:center; padding:32px 12px; font-size:11px; color:#aaaaaa; line-height:1.8;">Aucun monde sauvegardé.<br/>Cliquez sur "Créer un nouveau monde" pour démarrer l'aventure !</div>`;
+      } else {
+        for (const w of list) {
+          const item = document.createElement("div");
+          item.className = "mc-world-item" + (w.id === selectedWorldId ? " selected" : "");
+          item.innerHTML = `
+            <div class="mc-world-icon">300K</div>
+            <div class="mc-world-meta">
+              <div class="mc-world-name">${escapeHtml(w.name)}</div>
+              <div class="mc-world-sub">Mode: ${w.gamemode} | Seed: ${escapeHtml(String(w.seed))}</div>
+              <div class="mc-world-sub">Dernière partie : ${new Date(w.updatedAt).toLocaleString("fr-FR")}</div>
+            </div>
+          `;
+          item.onclick = () => {
+            selectedWorldId = w.id;
+            document.querySelectorAll(".mc-world-item").forEach(el => el.classList.remove("selected"));
+            item.classList.add("selected");
+            document.getElementById("btn-play-selected").disabled = false;
+            document.getElementById("btn-delete-selected").disabled = false;
+          };
+          box.appendChild(item);
+        }
+      }
+
+      document.getElementById("btn-play-selected").disabled = !selectedWorldId;
+      document.getElementById("btn-delete-selected").disabled = !selectedWorldId;
+    }
+
+    function openCreateWorldScreen() {
+      closeSubScreens();
+      document.getElementById("create-world-screen").classList.add("active");
+      document.getElementById("new-world-name").value = "Monde " + (loadSavedWorlds().length + 1);
+      document.getElementById("new-world-seed").value = "";
+    }
+
+    function cycleNewWorldMode() {
+      newWorldModeIdx = (newWorldModeIdx + 1) % WORLD_MODES.length;
+      document.getElementById("btn-cycle-gamemode").textContent = "Mode : " + WORLD_MODES[newWorldModeIdx].label;
+    }
+
+    function cycleNewWorldType() {
+      newWorldTypeIdx = (newWorldTypeIdx + 1) % WORLD_TYPES.length;
+      document.getElementById("btn-cycle-worldtype").textContent = "Type : " + WORLD_TYPES[newWorldTypeIdx].label;
+    }
+
+    function confirmCreateWorld() {
+      const name = document.getElementById("new-world-name").value.trim() || "Nouveau Monde";
+      const seedInput = document.getElementById("new-world-seed").value.trim();
+      const seed = seedInput || String(Math.floor(Math.random() * 900000000) + 100000);
+      const gamemode = WORLD_MODES[newWorldModeIdx].id;
+      const worldType = WORLD_TYPES[newWorldTypeIdx].id;
+
+      const worldObj = {
+        id: "w_" + Date.now(),
+        name,
+        seed,
+        gamemode,
+        worldType,
+        updatedAt: Date.now(),
+        playerPos: null,
+        timeOfDay: 6000,
+        health: 20,
+        hunger: 20,
+        hotbar: new Array(9).fill(null),
+        bag: new Array(27).fill(null)
+      };
+
+      const list = loadSavedWorlds();
+      list.unshift(worldObj);
+      saveWorldsList(list);
+      startWorld(worldObj);
+    }
+
+    function playSelectedWorld() {
+      const list = loadSavedWorlds();
+      const found = list.find(w => w.id === selectedWorldId);
+      if (found) startWorld(found);
+    }
+
+    function deleteSelectedWorld() {
+      if (!selectedWorldId) return;
+      const list = loadSavedWorlds().filter(w => w.id !== selectedWorldId);
+      saveWorldsList(list);
+      renderWorldsList();
+    }
+
+    function quickPlayInstant() {
+      const seed = String(Math.floor(Math.random() * 900000000) + 100000);
+      const worldObj = {
+        id: "w_" + Date.now(),
+        name: "Aventure Rapide",
+        seed,
+        gamemode: "survival",
+        worldType: "default",
+        updatedAt: Date.now(),
+        playerPos: null,
+        timeOfDay: 6000,
+        health: 20,
+        hunger: 20,
+        hotbar: new Array(9).fill(null),
+        bag: new Array(27).fill(null)
+      };
+      const list = loadSavedWorlds();
+      list.unshift(worldObj);
+      saveWorldsList(list);
+      startWorld(worldObj);
+    }
+
+    function saveCurrentWorld(notify = false) {
+      if (!state.worldId) return;
+      const list = loadSavedWorlds();
+      const idx = list.findIndex(w => w.id === state.worldId);
+      if (idx !== -1) {
+        const deltas = Array.from(state.modifiedBlocks.entries()).slice(-4000);
+        list[idx] = {
+          ...list[idx],
+          gamemode: state.gamemode,
+          updatedAt: Date.now(),
+          playerPos: { x: state.player.pos.x, y: state.player.pos.y, z: state.player.pos.z, yaw: state.player.yaw, pitch: state.player.pitch },
+          timeOfDay: state.timeOfDay,
+          health: state.player.health,
+          hunger: state.player.hunger,
+          hotbar: state.player.hotbar,
+          bag: state.player.bag,
+          deltas
+        };
+        saveWorldsList(list);
+        if (notify) addChatMessage("Monde sauvegardé avec succès !", "#77ff77");
+      }
+    }
+
+    function startWorld(worldObj) {
+      closeSubScreens();
+      document.getElementById("main-menu").style.display = "none";
+      document.getElementById("hud").style.display = "block";
+
+      clearAllChunks();
+      state.mobs.forEach(m => scene.remove(m.mesh));
+      state.mobs = [];
+      state.modifiedBlocks.clear();
+
+      state.worldId = worldObj.id;
+      state.worldName = worldObj.name;
+      state.seed = worldObj.seed;
+      state.worldType = worldObj.worldType || "default";
+      state.gamemode = worldObj.gamemode || "survival";
+      state.timeOfDay = worldObj.timeOfDay || 6000;
+      state.player.health = worldObj.health ?? 20;
+      state.player.hunger = worldObj.hunger ?? 20;
+      state.player.flying = (state.gamemode === "creative" || state.gamemode === "spectator");
+
+      if (Array.isArray(worldObj.deltas)) {
+        for (const [k, v] of worldObj.deltas) state.modifiedBlocks.set(k, v);
+      }
+
+      state.player.hotbar = Array.isArray(worldObj.hotbar) && worldObj.hotbar.length === 9
+        ? worldObj.hotbar
+        : new Array(9).fill(null);
+      state.player.bag = Array.isArray(worldObj.bag) && worldObj.bag.length === 27
+        ? worldObj.bag
+        : new Array(27).fill(null);
+
+      worldGen = new WorldGenerator(state.seed, state.worldType);
+
+      if (worldObj.playerPos) {
+        state.player.pos.set(worldObj.playerPos.x, worldObj.playerPos.y, worldObj.playerPos.z);
+        state.player.yaw = worldObj.playerPos.yaw || 0;
+        state.player.pitch = worldObj.playerPos.pitch || 0;
+      } else {
+        const sy = worldGen.getSurfaceHeight(0, 0) + 2;
+        state.player.pos.set(0.5, sy, 0.5);
+        state.player.yaw = 0;
+        state.player.pitch = 0;
+      }
+
+      pregenerateArea(state.player.pos.x, state.player.pos.z, 3);
+
+      const mobKeys = Object.keys(MOB_SPECS);
+      for (let i = 0; i < 6; i++) {
+        const mx = state.player.pos.x + (Math.random() - 0.5) * 32;
+        const mz = state.player.pos.z + (Math.random() - 0.5) * 32;
+        const my = worldGen.getSurfaceHeight(Math.floor(mx), Math.floor(mz)) + 1;
+        if (my > WATER_LEVEL) spawnMob(mobKeys[i % mobKeys.length], mx, my, mz);
+      }
+
+      renderHotbar();
+      updateStatusBarsUI();
+      state.running = true;
+      state.paused = false;
+      addChatMessage(`Bienvenue dans "${state.worldName}" (Seed: ${state.seed}). Appuyez sur E pour l'inventaire.`, "#ffff77");
+      requestPointerLockSafe();
+    }
+
+    function quitToTitle() {
+      saveCurrentWorld(false);
+      state.running = false;
+      state.paused = false;
+      try { document.exitPointerLock(); } catch(e){}
+      closeSubScreens();
+      document.getElementById("death-screen").style.display = "none";
+      document.getElementById("hud").style.display = "none";
+      document.getElementById("main-menu").style.display = "flex";
+    }
+
+    /*************************************************************************
+     * 17. PARAMÈTRES & LECTEUR DE PACKS (.CSS) + MODS (.HTML)
+     *************************************************************************/
+    let settingsReturnTarget = "main";
+
+    function openSettingsScreen(from = "main") {
+      settingsReturnTarget = from;
+      closeSubScreens();
+      document.getElementById("settings-screen").classList.add("active");
+    }
+
+    function closeSettingsScreen() {
+      document.getElementById("settings-screen").classList.remove("active");
+      if (settingsReturnTarget === "pause") document.getElementById("pause-menu").classList.add("active");
+    }
+
+    function updateSettingsUI() {
+      state.settings.fov = Number(document.getElementById("opt-fov").value);
+      state.settings.renderDistance = Number(document.getElementById("opt-render").value);
+      state.settings.sensitivity = Number(document.getElementById("opt-sens").value) / 100;
+      state.settings.volume = Number(document.getElementById("opt-vol").value) / 100;
+      sound.volume = state.settings.volume;
+
+      camera.fov = state.settings.fov;
+      camera.updateProjectionMatrix();
+
+      document.getElementById("lbl-fov").textContent = `Champ de vision (FOV) : ${state.settings.fov}°`;
+      document.getElementById("lbl-render").textContent = `Distance d'affichage : ${state.settings.renderDistance} chunks`;
+      document.getElementById("lbl-sens").textContent = `Sensibilité souris : ${Math.round(state.settings.sensitivity * 100)}%`;
+      document.getElementById("lbl-vol").textContent = `Volume sonore : ${Math.round(state.settings.volume * 100)}%`;
+    }
+
+    function toggleAO() {
+      state.settings.aoEnabled = !state.settings.aoEnabled;
+      document.getElementById("btn-opt-ao").textContent = `Ombres douces (AO) : ${state.settings.aoEnabled ? "OUI" : "NON"}`;
+      for (const c of state.chunks.values()) c.dirty = true;
+    }
+
+    function toggleClouds() {
+      state.settings.cloudsEnabled = !state.settings.cloudsEnabled;
+      document.getElementById("btn-opt-clouds").textContent = `Nuages 3D : ${state.settings.cloudsEnabled ? "OUI" : "NON"}`;
+    }
+
+    window.VoxelPrimeAPI = {
+      getPlayerPosition: () => ({ x: state.player.pos.x, y: state.player.pos.y, z: state.player.pos.z }),
+      setBlock: (x, y, z, id) => setBlockWorld(Math.floor(x), Math.floor(y), Math.floor(z), id),
+      getBlock: (x, y, z) => getBlockWorld(Math.floor(x), Math.floor(y), Math.floor(z)),
+      spawnMob: (type, x, y, z) => spawnMob(type, x, y, z),
+      chat: (msg, color) => addChatMessage(msg, color),
+      give: (id, count) => giveItemToPlayer(id, count),
+      execute: (cmd) => executeCommand(cmd),
+      BLOCKS: BLOCK
+    };
+
+    function openPacksModsScreen() {
+      closeSubScreens();
+      document.getElementById("packs-mods-screen").classList.add("active");
+      renderPacksModsList();
+    }
+
+    async function handleFileImport(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      for (const file of Array.from(fileList)) {
+        const lower = file.name.toLowerCase();
+        if (!lower.endsWith(".css") && !lower.endsWith(".html") && !lower.endsWith(".js")) continue;
+        try {
+          const text = await file.text();
+          const pathLabel = file.webkitRelativePath || file.name;
+          if (lower.endsWith(".css")) {
+            state.packs.push({ id: "pack_" + Date.now(), name: file.name, fileName: pathLabel, active: true, content: text });
+            applyActiveResourcePacks();
+          } else if (lower.endsWith(".html")) {
+            state.mods.push({ id: "mod_" + Date.now(), name: file.name, fileName: pathLabel, active: true, content: text });
+            applyActiveHtmlMods();
+          } else if (lower.endsWith(".js")) {
+            const s = document.createElement("script");
+            s.textContent = text;
+            document.head.appendChild(s);
+          }
+        } catch (err) { console.error(err); }
+      }
+      renderPacksModsList();
+    }
+
+    function applyActiveResourcePacks() {
+      document.getElementById("active-resource-pack-style").textContent = state.packs.filter(p => p.active).map(p => p.content).join("\n");
+    }
+
+    function applyActiveHtmlMods() {
+      const layer = document.getElementById("mod-widgets-layer");
+      layer.innerHTML = "";
+      for (const mod of state.mods) {
+        if (!mod.active) continue;
+        const wrapper = document.createElement("div");
+        const doc = new DOMParser().parseFromString(mod.content, "text/html");
+        Array.from(doc.body.children).forEach(node => { if (node.tagName !== "SCRIPT") wrapper.appendChild(node.cloneNode(true)); });
+        layer.appendChild(wrapper);
+        doc.querySelectorAll("script").forEach(sc => {
+          try { new Function("VoxelPrimeAPI", sc.textContent)(window.VoxelPrimeAPI); } catch (e) {}
+        });
+      }
+    }
+
+    function renderPacksModsList() {
+      const container = document.getElementById("packs-mods-list");
+      container.innerHTML = "";
+      const renderEntry = (item, kind) => {
+        const row = document.createElement("div");
+        row.className = "mc-world-item";
+        row.style.justifyContent = "space-between";
+        row.innerHTML = `<div class="mc-world-meta"><div class="mc-world-name">${escapeHtml(item.name)} <span class="badge-tag">${kind}</span></div></div>
+          <button class="mc-btn ${item.active ? "mc-btn-success" : ""}" style="padding:8px 12px; font-size:9px;">${item.active ? "Activé" : "Désactivé"}</button>`;
+        row.querySelector("button").onclick = () => {
+          item.active = !item.active;
+          if (kind === "CSS") applyActiveResourcePacks(); else applyActiveHtmlMods();
+          renderPacksModsList();
+        };
+        container.appendChild(row);
+      };
+      state.packs.forEach(p => renderEntry(p, "CSS"));
+      state.mods.forEach(m => renderEntry(m, "HTML"));
+    }
+
+    /*************************************************************************
+     * 18. GESTION DES MENUS, CLAVIER & BOUCLE DE RENDU
+     *************************************************************************/
+    function closeSubScreens() {
+      document.querySelectorAll(".mc-modal-overlay").forEach(el => el.classList.remove("active"));
+    }
+
+    function resumeGame() {
+      closeSubScreens();
+      state.paused = false;
+      requestPointerLockSafe();
+    }
+
+    function requestPointerLockSafe() {
+      try { if (renderer.domElement.requestPointerLock) renderer.domElement.requestPointerLock(); } catch (e) {}
+    }
+
+    document.addEventListener("pointerlockchange", () => {
+      const locked = document.pointerLockElement === renderer.domElement;
+      if (!locked && state.running && !state.paused && !state.inventoryOpen && !state.chatOpen && state.player.health > 0) {
+        state.paused = true;
+        document.getElementById("pause-menu").classList.add("active");
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (state.chatOpen) return;
+
+      if (e.code === "F3") {
+        e.preventDefault();
+        state.f3Open = !state.f3Open;
+        document.getElementById("f3-overlay").style.display = state.f3Open ? "flex" : "none";
+        return;
+      }
+
+      if (!state.running) return;
+
+      if (e.code === "KeyE") {
+        e.preventDefault();
+        if (!state.paused) toggleInventory();
+        return;
+      }
+
+      if (e.code === "KeyT" || e.key === "/") {
+        if (!state.paused && !state.inventoryOpen) {
+          e.preventDefault();
+          openChat(e.key === "/" ? "/" : "");
+        }
+        return;
+      }
+
+      if (e.code === "Escape") {
+        if (state.inventoryOpen) toggleInventory(false);
+        else if (state.paused) resumeGame();
+        return;
+      }
+
+      if (e.code === "Space" && !state.keys["Space"]) {
+        const now = performance.now();
+        if (now - state.player.lastSpaceTime < 280 && (state.gamemode === "creative" || state.gamemode === "spectator")) {
+          state.player.flying = !state.player.flying;
+        }
+        state.player.lastSpaceTime = now;
+      }
+
+      if (e.code.startsWith("Digit")) {
+        const num = parseInt(e.code.replace("Digit", ""), 10);
+        if (num >= 1 && num <= 9) { state.player.selectedSlot = num - 1; renderHotbar(); }
+      }
+
       state.keys[e.code] = true;
     });
 
-    window.addEventListener("keyup", (e) => {
-      state.keys[e.code] = false;
+    window.addEventListener("keyup", (e) => { state.keys[e.code] = false; });
+
+    window.addEventListener("wheel", (e) => {
+      if (!state.running || state.paused || state.inventoryOpen || state.chatOpen) return;
+      const dir = e.deltaY > 0 ? 1 : -1;
+      state.player.selectedSlot = (state.player.selectedSlot + dir + 9) % 9;
+      renderHotbar();
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
     });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
 
     let lastFrameTime = performance.now();
     function animate() {
@@ -788,15 +3395,33 @@
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
 
-      if (state.running && !state.paused && !state.inventoryOpen) {
+      if (state.running) {
+        if (!state.paused && !state.inventoryOpen && !state.chatOpen && state.player.health > 0) {
+          updatePlayerPhysics(dt);
+          updateMining(dt);
+        }
+
+        updateSkyAndFog(dt);
         updateChunkStreaming();
-        if (state.keys["Space"]) state.player.pos.y += 6.0 * dt;
-        if (state.keys["ShiftLeft"]) state.player.pos.y -= 6.0 * dt;
-        camera.position.copy(state.player.pos);
+        updateMobs(dt);
+        updateTnts(dt);
+
+        const hit = raycastBlock(6.0);
+        if (hit && !state.paused && !state.inventoryOpen) {
+          selectionBox.visible = true;
+          selectionBox.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
+        } else {
+          selectionBox.visible = false;
+        }
+
+        updateF3Overlay();
+        renderer.render(scene, camera);
       }
-      renderer.render(scene, camera);
     }
-    animate();
+
+    window.onload = function () {
+      animate();
+    };
   </script>
 </body>
 </html>
