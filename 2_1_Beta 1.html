@@ -808,7 +808,7 @@
     </div>
 
     <div style="width: 100%; display: flex; justify-content: space-between; font-size: 9px; color: #cccccc; text-shadow: 1px 1px 0 #000;">
-      <span>VoxelPrime 26.12.02.Beta.4 (WebGL)</span>
+      <span>VoxelPrime 26 (WebGL)</span>
       <span id="active-pack-badge">Pack: Défaut Naturel 16x16</span>
     </div>
   </div>
@@ -988,7 +988,8 @@
       BEDROCK: 30,
       CACTUS: 31,
       ETHEREAL_CRYSTAL: 32,
-      CRAFTING_TABLE: 33
+      CRAFTING_TABLE: 33,
+      ABYSS: 34 // Ajout de la couche Abîmes sous les roches
     };
 
     // Métadonnées complètes des blocs & items
@@ -1026,7 +1027,8 @@
       [BLOCK.BEDROCK]: { name: "Bedrock", solid: true, transparent: false, hardness: 999, tex: [32, 32, 32] },
       [BLOCK.CACTUS]: { name: "Cactus", solid: true, transparent: false, hardness: 0.4, tex: [33, 33, 33] },
       [BLOCK.ETHEREAL_CRYSTAL]: { name: "Cristal éthéré", solid: true, transparent: true, emissive: true, hardness: 0.7, tex: [34, 34, 34] },
-      [BLOCK.CRAFTING_TABLE]: { name: "Établi", solid: true, transparent: false, hardness: 1.0, tex: [35, 36, 17] }
+      [BLOCK.CRAFTING_TABLE]: { name: "Établi", solid: true, transparent: false, hardness: 1.0, tex: [35, 36, 17] },
+      [BLOCK.ABYSS]: { name: "Abîmes", solid: true, transparent: false, hardness: 3.0, tex: [25, 32, 25] }
     };
 
     // Objets spéciaux (outils, consommables, œufs d'invocation)
@@ -1177,7 +1179,6 @@
       canvas.height = ATLAS_ROWS * TILE_RES;
       const ctx = canvas.getContext("2d");
 
-      // Générateur pseudo-aléatoire déterministe par tuile
       function tileRng(seed) {
         let s = seed * 9973 + 12345;
         return () => {
@@ -1199,31 +1200,27 @@
         }
       }
 
-      // 0: Dessus d'herbe (nuances de gris doux pour être teinté par la couleur du biome)
       drawTile(0, (x, y, rng) => {
         const n = (rng() - 0.5) * 26 + Math.sin(x * 0.9 + y * 0.6) * 8;
         const base = 212 + n;
         return [base, base, base];
       });
 
-      // 1: Côté herbe + terre (frange herbacée douce en haut, terre naturelle en bas)
       drawTile(1, (x, y, rng) => {
         const fringe = 3 + Math.round(Math.sin(x * 1.4) * 1.5 + (rng() - 0.5) * 1.6);
         if (y <= fringe) {
           const v = 205 + (rng() - 0.5) * 24;
-          return [v, v, v]; // Teinté par le biome
+          return [v, v, v];
         }
         const d = (rng() - 0.5) * 22;
         return [122 + d, 89 + d * 0.8, 62 + d * 0.6];
       });
 
-      // 2: Terre organique
       drawTile(2, (x, y, rng) => {
         const d = (rng() - 0.5) * 24 + ((x + y) % 3 === 0 ? -6 : 4);
         return [124 + d, 90 + d * 0.8, 63 + d * 0.6];
       });
 
-      // 3: Roche naturelle stratifiée (sans contour noir)
       drawTile(3, (x, y, rng) => {
         const strata = Math.sin(y * 0.8 + x * 0.25) * 8;
         const grain = (rng() - 0.5) * 18;
@@ -1231,71 +1228,60 @@
         return [v, v + 1, v + 3];
       });
 
-      // 4: Pierres (Cobblestone organique doux)
       drawTile(4, (x, y, rng) => {
         const cell = Math.sin(x * 1.3) * Math.cos(y * 1.3);
         const v = 124 + cell * 18 + (rng() - 0.5) * 16;
         return [v, v, v + 2];
       });
 
-      // 5: Sable fin naturel
       drawTile(5, (x, y, rng) => {
         const wave = Math.sin((x + y * 2) * 0.5) * 6;
         const g = (rng() - 0.5) * 14;
         return [212 + wave + g, 198 + wave + g, 148 + wave + g];
       });
 
-      // 6: Grès
       drawTile(6, (x, y, rng) => {
         const band = (y % 4 === 0) ? -10 : 4;
         const g = (rng() - 0.5) * 12;
         return [202 + band + g, 185 + band + g, 134 + band + g];
       });
 
-      // 7: Terre cuite ocre (Mesa)
       drawTile(7, (x, y, rng) => {
         const layer = Math.sin(y * 0.9) * 10 + (rng() - 0.5) * 10;
         return [178 + layer, 118 + layer * 0.7, 78 + layer * 0.5];
       });
 
-      // 8: Terre cuite rouge (Mesa)
       drawTile(8, (x, y, rng) => {
         const layer = Math.cos(y * 0.8) * 10 + (rng() - 0.5) * 10;
         return [154 + layer, 76 + layer * 0.6, 58 + layer * 0.5];
       });
 
-      // 9: Neige douce
       drawTile(9, (x, y, rng) => {
         const s = (rng() - 0.5) * 10;
         return [238 + s, 243 + s, 248 + s];
       });
 
-      // 10: Glace translucide
       drawTile(10, (x, y, rng) => {
         const streak = ((x + y) % 7 === 0) ? 16 : 0;
         const g = (rng() - 0.5) * 10;
         return [148 + streak + g, 188 + streak + g, 224 + streak + g, 0.82];
       });
 
-      // 11: Eau translucide
       drawTile(11, (x, y, rng) => {
         const ripple = Math.sin(x * 0.8 + y * 0.5) * 10 + (rng() - 0.5) * 8;
-        return [58 + ripple, 118 + ripple, 188 + ripple, 0.72];
+        return [58 + ripple, 118 + ripple, 188 + ripple, 0.92]; // Légère opacité ajustée pour éviter les bugs de frontière de chunks
       });
 
-      // 12: Lave lumineuse
       drawTile(12, (x, y, rng) => {
         const heat = Math.sin(x * 0.7) * Math.cos(y * 0.7) * 28 + (rng() - 0.5) * 22;
         return [226 + heat * 0.5, 98 + heat, 28];
       });
 
-      // 13: Écorce de chêne
       drawTile(13, (x, y, rng) => {
         const bark = Math.sin(x * 1.9 + Math.sin(y * 0.5)) * 14 + (rng() - 0.5) * 12;
         return [102 + bark, 81 + bark * 0.8, 52 + bark * 0.6];
       });
 
-      // 14: Dessus de bûche (anneaux)
       drawTile(14, (x, y, rng) => {
         const dx = x - 7.5, dy = y - 7.5;
         const dist = Math.sqrt(dx * dx + dy * dy);
@@ -1304,7 +1290,6 @@
         return [176 + ring, 144 + ring * 0.8, 96 + ring * 0.6];
       });
 
-      // 15: Écorce de bouleau
       drawTile(15, (x, y, rng) => {
         const isMark = (y % 4 === 1 && (x + y * 3) % 7 < 2);
         if (isMark) return [54, 54, 58];
@@ -1312,20 +1297,17 @@
         return [222 + g, 220 + g, 214 + g];
       });
 
-      // 16: Écorce de sapin
       drawTile(16, (x, y, rng) => {
         const bark = Math.sin(x * 2.1) * 10 + (rng() - 0.5) * 10;
         return [68 + bark, 49 + bark * 0.8, 32 + bark * 0.6];
       });
 
-      // 17: Planches de bois
       drawTile(17, (x, y, rng) => {
         const plankSeam = (y % 4 === 0) ? -16 : 0;
         const grain = Math.sin(x * 0.6 + Math.floor(y / 4) * 2) * 8 + (rng() - 0.5) * 10;
         return [168 + plankSeam + grain, 134 + plankSeam + grain * 0.8, 84 + plankSeam + grain * 0.6];
       });
 
-      // 18: Feuilles (gris nuancé avec trous légers, teinté par le biome)
       drawTile(18, (x, y, rng) => {
         const hole = ((x * 3 + y * 5) % 7 === 0 && rng() > 0.35);
         if (hole) return [90, 90, 90, 0.35];
@@ -1333,13 +1315,12 @@
         return [v, v, v, 0.96];
       });
 
-      // 19..23: Minerais dans la roche (Charbon, Fer, Or, Diamant, Émeraude)
       const oreColors = {
-        19: [42, 42, 46],     // Charbon
-        20: [198, 166, 138],  // Fer
-        21: [226, 194, 78],   // Or
-        22: [94, 206, 202],   // Diamant
-        23: [76, 188, 108]    // Émeraude
+        19: [42, 42, 46],
+        20: [198, 166, 138],
+        21: [226, 194, 78],
+        22: [94, 206, 202],
+        23: [76, 188, 108]
       };
       for (const [idStr, col] of Object.entries(oreColors)) {
         drawTile(Number(idStr), (x, y, rng) => {
@@ -1353,46 +1334,39 @@
         });
       }
 
-      // 24: Pierre lumineuse (Glowstone)
       drawTile(24, (x, y, rng) => {
         const cluster = Math.sin(x * 1.4) * Math.cos(y * 1.4) * 24 + (rng() - 0.5) * 20;
         return [222 + cluster * 0.4, 188 + cluster * 0.6, 104 + cluster];
       });
 
-      // 25: Obsidienne
       drawTile(25, (x, y, rng) => {
         const v = (rng() - 0.5) * 16;
         return [34 + v, 24 + v, 48 + v * 1.3];
       });
 
-      // 26: Lanterne d'âme
       drawTile(26, (x, y, rng) => {
         if (x < 2 || x > 13 || y < 2 || y > 13) return [52, 56, 62];
         const glow = (rng() - 0.5) * 20;
         return [84 + glow, 204 + glow, 212 + glow];
       });
 
-      // 27: TNT côté
       drawTile(27, (x, y, rng) => {
         const g = (rng() - 0.5) * 12;
         if (y >= 5 && y <= 10) return [228 + g, 224 + g, 218 + g];
         return [184 + g, 58 + g, 48 + g];
       });
 
-      // 28: TNT dessus
       drawTile(28, (x, y, rng) => {
         const g = (rng() - 0.5) * 14;
         return [165 + g, 64 + g, 54 + g];
       });
 
-      // 29: Verre clair translucide
       drawTile(29, (x, y) => {
         if (x === 0 || x === 15 || y === 0 || y === 15) return [210, 228, 232, 0.72];
         if ((x === 3 && y === 3) || (x === 4 && y === 2)) return [245, 252, 255, 0.65];
         return [200, 225, 230, 0.16];
       });
 
-      // 30: Briques
       drawTile(30, (x, y, rng) => {
         const row = Math.floor(y / 4);
         const offset = (row % 2) * 4;
@@ -1401,7 +1375,6 @@
         return [156 + g, 78 + g * 0.6, 64 + g * 0.5];
       });
 
-      // 31: Pierres moussues
       drawTile(31, (x, y, rng) => {
         const moss = Math.sin(x * 0.9 + y * 1.1) > 0.25;
         const g = (rng() - 0.5) * 16;
@@ -1409,33 +1382,28 @@
         return [122 + g, 124 + g, 122 + g];
       });
 
-      // 32: Bedrock
       drawTile(32, (x, y, rng) => {
         const v = 38 + (rng() - 0.5) * 28;
         return [v, v, v + 2];
       });
 
-      // 33: Cactus
       drawTile(33, (x, y, rng) => {
         const rib = (x % 4 === 0) ? -14 : 6;
         const g = (rng() - 0.5) * 10;
         return [78 + rib + g, 126 + rib + g, 64 + rib + g];
       });
 
-      // 34: Cristal éthéré
       drawTile(34, (x, y, rng) => {
         const sh = Math.sin((x - y) * 0.9) * 20 + (rng() - 0.5) * 16;
         return [136 + sh, 198 + sh, 218 + sh, 0.88];
       });
 
-      // 35: Dessus Établi
       drawTile(35, (x, y, rng) => {
         if (x % 5 === 0 || y % 5 === 0) return [86, 58, 36];
         const g = (rng() - 0.5) * 10;
         return [154 + g, 114 + g, 72 + g];
       });
 
-      // 36: Côté Établi
       drawTile(36, (x, y, rng) => {
         if (y < 3) return [132, 92, 54];
         const g = (rng() - 0.5) * 12;
@@ -1502,11 +1470,10 @@
     class WorldGenerator {
       constructor(seed = "VoxelPrime", worldType = "default") {
         this.seedStr = String(seed);
-        this.worldType = worldType; // "default", "flat", "amplified"
+        this.worldType = worldType;
         this.noise = new SeededNoise(this.seedStr);
       }
 
-      // Détermination déterministe du biome à (wx, wz)
       getBiomeAt(wx, wz) {
         if (this.worldType === "flat") return BIOMES.PLAINS;
         const scale = 0.0016;
@@ -1533,7 +1500,6 @@
         return BIOMES.PLAINS;
       }
 
-      // Hauteur de surface du terrain à (wx, wz)
       getSurfaceHeight(wx, wz, biome = null) {
         if (this.worldType === "flat") return 46;
         if (!biome) biome = this.getBiomeAt(wx, wz);
@@ -1541,52 +1507,50 @@
         const baseCont = this.noise.fbm2D(wx * 0.00085, wz * 0.00085, 4);
         const detail = this.noise.fbm2D(wx * 0.0045, wz * 0.0045, 3);
         const ridges = 1.0 - Math.abs(this.noise.noise2D(wx * 0.0028, wz * 0.0028));
-        const ampMult = this.worldType === "amplified" ? 1.55 : 1.0;
+        const ampMult = this.worldType === "amplified" ? 1.35 : 0.85; // Montagnes adoucies pour éviter les falaises moches
 
-        let h = 48 + baseCont * 26 * ampMult + detail * 8 * ampMult;
+        let h = 48 + baseCont * 22 * ampMult + detail * 6 * ampMult;
 
         switch (biome.id) {
           case "ocean":
-            h = 26 + baseCont * 16 + detail * 4;
+            h = 28 + baseCont * 12 + detail * 3;
             break;
           case "beach":
-            h = WATER_LEVEL + 1 + detail * 2.5;
+            h = WATER_LEVEL + (detail * 1.5); // Plages lisses et progressives sans grosses falaises
             break;
           case "plains":
-            h = 46 + detail * 5;
+            h = 46 + detail * 4;
             break;
           case "forest":
-            h = 49 + detail * 8;
+            h = 49 + detail * 6;
             break;
           case "taiga":
-            h = 51 + detail * 10;
+            h = 51 + detail * 8;
             break;
           case "mountains":
-            h = 64 + Math.pow(ridges, 2) * 34 * ampMult + detail * 12;
+            h = 60 + Math.pow(ridges, 1.8) * 26 * ampMult + detail * 8; // Formes de montagnes naturelles et progressives
             break;
           case "desert":
-            h = 46 + Math.sin(wx * 0.04 + this.noise.noise2D(wx * 0.01, wz * 0.01) * 4) * 3.5 + detail * 5;
+            h = 46 + Math.sin(wx * 0.04 + this.noise.noise2D(wx * 0.01, wz * 0.01) * 4) * 3.0 + detail * 4;
             break;
           case "mesa":
-            const rawMesa = 56 + ridges * 24 * ampMult + detail * 6;
-            // Plateaux en escaliers caractéristiques des mesas
+            const rawMesa = 56 + ridges * 20 * ampMult + detail * 5;
             h = Math.floor(rawMesa / 4) * 4 + (rawMesa % 4 > 2 ? 1 : 0);
             break;
           case "savanna":
-            h = 47 + detail * 6;
+            h = 47 + detail * 5;
             break;
           case "swamp":
-            h = WATER_LEVEL + detail * 2.5;
+            h = WATER_LEVEL + detail * 2;
             break;
           case "ethereal":
-            h = 54 + ridges * 18 + detail * 9;
+            h = 54 + ridges * 14 + detail * 7;
             break;
         }
 
         return Math.max(8, Math.min(CHUNK_HEIGHT - 18, Math.round(h)));
       }
 
-      // Génération complète d'un chunk (16 x 128 x 16)
       generateChunkData(cx, cz) {
         const data = new Uint8Array(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE);
         const biomes = new Array(CHUNK_SIZE * CHUNK_SIZE);
@@ -1595,7 +1559,6 @@
         const worldX0 = cx * CHUNK_SIZE;
         const worldZ0 = cz * CHUNK_SIZE;
 
-        // 1. Colonnes de base (relief, couches de sol, grottes 3D, minerais, eau, lave)
         for (let lx = 0; lx < CHUNK_SIZE; lx++) {
           const wx = worldX0 + lx;
           for (let lz = 0; lz < CHUNK_SIZE; lz++) {
@@ -1614,12 +1577,11 @@
                 continue;
               }
 
-              // Creusement de grottes 3D (avec ouvertures à flanc de colline)
-              if (this.worldType !== "flat" && y > 3 && y <= surfY) {
-                const caveA = this.noise.noise3D(wx * 0.042, y * 0.055, wz * 0.042);
-                const caveB = this.noise.noise3D(wx * 0.025 + 31, y * 0.035, wz * 0.025 - 19);
-                const threshold = y < surfY - 4 ? 0.44 : 0.54;
-                if (Math.abs(caveA) < 0.09 && Math.abs(caveB) < threshold && y > WATER_LEVEL - 18) {
+              // Crevasses sous la surface uniquement (évite qu'elles ne s'ouvrent inopinément en surface)
+              if (this.worldType !== "flat" && y > 12 && y <= surfY - 6) {
+                const caveA = this.noise.noise3D(wx * 0.038, y * 0.048, wz * 0.038);
+                const caveB = this.noise.noise3D(wx * 0.022 + 31, y * 0.03, wz * 0.022 - 19);
+                if (Math.abs(caveA) < 0.075 && Math.abs(caveB) < 0.48) {
                   data[idx] = y <= 9 ? BLOCK.LAVA : BLOCK.AIR;
                   continue;
                 }
@@ -1634,7 +1596,6 @@
                 continue;
               }
 
-              // Couche de surface selon le biome
               if (y === surfY) {
                 if (surfY < WATER_LEVEL - 1) {
                   data[idx] = biome.id === "swamp" ? BLOCK.DIRT : BLOCK.SAND;
@@ -1658,22 +1619,28 @@
                   data[idx] = BLOCK.DIRT;
                 }
               } else {
-                // Sous-sol rocheux + filons de minerais
-                if (biome.id === "desert" && y >= surfY - 7) {
-                  data[idx] = BLOCK.SANDSTONE;
-                } else if (biome.id === "mesa" && y >= surfY - 12) {
-                  data[idx] = (y % 3 === 0) ? BLOCK.RED_TERRACOTTA : BLOCK.TERRACOTTA;
-                } else {
+                // Structure des couches : Terre -> Roches -> Abîmes
+                if (y < 22) {
                   const oreVal = this.noise.noise3D(wx * 0.16, y * 0.16, wz * 0.16);
-                  if (oreVal > 0.56) {
-                    if (y < 16) data[idx] = BLOCK.DIAMOND_ORE;
-                    else if (y < 28) data[idx] = BLOCK.GOLD_ORE;
-                    else if (y < 46) data[idx] = BLOCK.IRON_ORE;
-                    else data[idx] = BLOCK.COAL_ORE;
-                  } else if (biome.id === "mountains" && y < 32 && oreVal < -0.58) {
-                    data[idx] = BLOCK.EMERALD_ORE;
+                  if (oreVal > 0.58 && y < 14) data[idx] = BLOCK.DIAMOND_ORE;
+                  else if (oreVal > 0.55 && y < 20) data[idx] = BLOCK.GOLD_ORE;
+                  else data[idx] = BLOCK.ABYSS; // Couche Abîmes ajoutée sous les roches
+                } else {
+                  if (biome.id === "desert" && y >= surfY - 7) {
+                    data[idx] = BLOCK.SANDSTONE;
+                  } else if (biome.id === "mesa" && y >= surfY - 12) {
+                    data[idx] = (y % 3 === 0) ? BLOCK.RED_TERRACOTTA : BLOCK.TERRACOTTA;
                   } else {
-                    data[idx] = BLOCK.STONE;
+                    const oreVal = this.noise.noise3D(wx * 0.16, y * 0.16, wz * 0.16);
+                    if (oreVal > 0.56) {
+                      if (y < 28) data[idx] = BLOCK.GOLD_ORE;
+                      else if (y < 46) data[idx] = BLOCK.IRON_ORE;
+                      else data[idx] = BLOCK.COAL_ORE;
+                    } else if (biome.id === "mountains" && y < 32 && oreVal < -0.58) {
+                      data[idx] = BLOCK.EMERALD_ORE;
+                    } else {
+                      data[idx] = BLOCK.STONE;
+                    }
                   }
                 }
               }
@@ -1681,7 +1648,6 @@
           }
         }
 
-        // Fonction utilitaire interne pour poser un bloc dans ce chunk
         const setLocal = (lx, y, lz, id) => {
           if (lx < 0 || lx >= CHUNK_SIZE || lz < 0 || lz >= CHUNK_SIZE || y < 1 || y >= CHUNK_HEIGHT) return;
           data[lx + CHUNK_SIZE * (lz + CHUNK_SIZE * y)] = id;
@@ -1691,7 +1657,6 @@
           return data[lx + CHUNK_SIZE * (lz + CHUNK_SIZE * y)];
         };
 
-        // 2. Végétation (arbres, cactus, cristaux éthérés)
         if (this.worldType !== "flat") {
           for (let lx = 2; lx < CHUNK_SIZE - 2; lx++) {
             for (let lz = 2; lz < CHUNK_SIZE - 2; lz++) {
@@ -1703,11 +1668,11 @@
 
               const r = this.noise.hash2D(worldX0 + lx, worldZ0 + lz);
 
-              if ((biome.id === "forest" && r < 0.045) ||
-                  (biome.id === "plains" && r < 0.006) ||
-                  (biome.id === "swamp" && r < 0.025) ||
-                  (biome.id === "savanna" && r < 0.012)) {
-                const logType = (biome.id === "forest" && r < 0.015) ? BLOCK.BIRCH_LOG : BLOCK.OAK_LOG;
+              if ((biome.id === "forest" && r < 0.04) ||
+                  (biome.id === "plains" && r < 0.005) ||
+                  (biome.id === "swamp" && r < 0.02) ||
+                  (biome.id === "savanna" && r < 0.01)) {
+                const logType = (biome.id === "forest" && r < 0.012) ? BLOCK.BIRCH_LOG : BLOCK.OAK_LOG;
                 const h = 4 + Math.floor(r * 100) % 3;
                 for (let ty = 1; ty <= h; ty++) setLocal(lx, sy + ty, lz, logType);
                 for (let dy = h - 1; dy <= h + 1; dy++) {
@@ -1721,7 +1686,7 @@
                     }
                   }
                 }
-              } else if (biome.id === "taiga" && r < 0.032) {
+              } else if (biome.id === "taiga" && r < 0.028) {
                 const h = 6 + Math.floor(r * 100) % 3;
                 for (let ty = 1; ty <= h; ty++) setLocal(lx, sy + ty, lz, BLOCK.SPRUCE_LOG);
                 for (let dy = 2; dy <= h + 1; dy++) {
@@ -1734,10 +1699,10 @@
                     }
                   }
                 }
-              } else if (biome.id === "desert" && r < 0.012) {
+              } else if (biome.id === "desert" && r < 0.01) {
                 const ch = 2 + Math.floor(r * 200) % 3;
                 for (let ty = 1; ty <= ch; ty++) setLocal(lx, sy + ty, lz, BLOCK.CACTUS);
-              } else if (biome.id === "ethereal" && r < 0.022) {
+              } else if (biome.id === "ethereal" && r < 0.018) {
                 const ch = 2 + Math.floor(r * 200) % 4;
                 for (let ty = 1; ty <= ch; ty++) {
                   setLocal(lx, sy + ty, lz, ty === ch ? BLOCK.GLOWSTONE : BLOCK.ETHEREAL_CRYSTAL);
@@ -1746,59 +1711,15 @@
             }
           }
 
-          // 3. Structures procédurales déterministes par chunk (Ruines, Tours, Sanctuaires, Portails d'obsidienne)
           const structRoll = this.noise.hash2D(cx * 31 + 7, cz * 31 - 13);
-          if (structRoll < 0.026 && !(Math.abs(cx) <= 1 && Math.abs(cz) <= 1)) {
+          if (structRoll < 0.022 && !(Math.abs(cx) <= 1 && Math.abs(cz) <= 1)) {
             const sy = heights[8 + 8 * CHUNK_SIZE];
-            const centerBiome = biomes[8 + 8 * CHUNK_SIZE];
             if (sy > WATER_LEVEL + 1) {
-              if (structRoll < 0.007) {
-                // Portail d'obsidienne en ruine avec lanternes d'âme
-                for (let px = 6; px <= 9; px++) {
-                  setLocal(px, sy + 1, 8, BLOCK.OBSIDIAN);
-                  setLocal(px, sy + 5, 8, BLOCK.OBSIDIAN);
-                }
-                for (let py = 2; py <= 4; py++) {
-                  setLocal(6, sy + py, 8, BLOCK.OBSIDIAN);
-                  setLocal(9, sy + py, 8, BLOCK.OBSIDIAN);
-                }
-                setLocal(5, sy + 1, 8, BLOCK.SOUL_LANTERN);
-                setLocal(10, sy + 1, 8, BLOCK.SOUL_LANTERN);
-                setLocal(7, sy + 1, 7, BLOCK.GOLD_ORE);
-              } else if (structRoll < 0.015) {
-                // Tour de guet / Phare en pierre et planches
-                for (let ty = 1; ty <= 9; ty++) {
-                  for (let dx = -1; dx <= 1; dx++) {
-                    for (let dz = -1; dz <= 1; dz++) {
-                      if (Math.abs(dx) === 1 || Math.abs(dz) === 1 || ty === 9) {
-                        const mat = ty === 9 ? BLOCK.GLOWSTONE : (ty % 3 === 0 ? BLOCK.PLANKS : BLOCK.COBBLESTONE);
-                        setLocal(8 + dx, sy + ty, 8 + dz, mat);
-                      } else {
-                        setLocal(8 + dx, sy + ty, 8 + dz, BLOCK.AIR);
-                      }
-                    }
-                  }
-                }
-              } else if (centerBiome.id === "desert" || centerBiome.id === "mesa") {
-                // Sanctuaire du désert en grès
-                for (let dx = -2; dx <= 2; dx++) {
-                  for (let dz = -2; dz <= 2; dz++) {
-                    setLocal(8 + dx, sy + 1, 8 + dz, BLOCK.SANDSTONE);
-                    if (Math.abs(dx) === 2 && Math.abs(dz) === 2) {
-                      setLocal(8 + dx, sy + 2, 8 + dz, BLOCK.SANDSTONE);
-                      setLocal(8 + dx, sy + 3, 8 + dz, BLOCK.GLOWSTONE);
-                    }
-                  }
-                }
-              } else {
-                // Ruines anciennes en pierres moussues
-                for (let dx = -2; dx <= 2; dx++) {
-                  for (let dz = -2; dz <= 2; dz++) {
-                    if (Math.abs(dx) === 2 || Math.abs(dz) === 2) {
-                      const hWall = 1 + ((dx + dz + 10) % 3);
-                      for (let wy = 1; wy <= hWall; wy++) {
-                        setLocal(8 + dx, sy + wy, 8 + dz, BLOCK.MOSSY_COBBLESTONE);
-                      }
+              for (let dx = -2; dx <= 2; dx++) {
+                for (let dz = -2; dz <= 2; dz++) {
+                  if (Math.abs(dx) === 2 || Math.abs(dz) === 2) {
+                    for (let wy = 1; wy <= 2; wy++) {
+                      setLocal(8 + dx, sy + wy, 8 + dz, BLOCK.MOSSY_COBBLESTONE);
                     }
                   }
                 }
@@ -1815,42 +1736,36 @@
      * 6. MAILLAGE DE CHUNK OPTIMISÉ (FACE CULLING + VERTEX AMBIENT OCCLUSION + BIOME TINT)
      *************************************************************************/
     const FACES = [
-      // +X (Droite)
       { dir: [1, 0, 0], shade: 0.82, corners: [
         { pos: [1, 0, 1], uv: [0, 1], ao: [[1, -1, 0], [1, 0, 1], [1, -1, 1]] },
         { pos: [1, 0, 0], uv: [1, 1], ao: [[1, -1, 0], [1, 0, -1], [1, -1, -1]] },
         { pos: [1, 1, 0], uv: [1, 0], ao: [[1, 1, 0], [1, 0, -1], [1, 1, -1]] },
         { pos: [1, 1, 1], uv: [0, 0], ao: [[1, 1, 0], [1, 0, 1], [1, 1, 1]] }
       ]},
-      // -X (Gauche)
       { dir: [-1, 0, 0], shade: 0.82, corners: [
         { pos: [0, 0, 0], uv: [0, 1], ao: [[-1, -1, 0], [-1, 0, -1], [-1, -1, -1]] },
         { pos: [0, 0, 1], uv: [1, 1], ao: [[-1, -1, 0], [-1, 0, 1], [-1, -1, 1]] },
         { pos: [0, 1, 1], uv: [1, 0], ao: [[-1, 1, 0], [-1, 0, 1], [-1, 1, 1]] },
         { pos: [0, 1, 0], uv: [0, 0], ao: [[-1, 1, 0], [-1, 0, -1], [-1, 1, -1]] }
       ]},
-      // +Y (Dessus)
       { dir: [0, 1, 0], shade: 1.0, corners: [
         { pos: [0, 1, 1], uv: [0, 1], ao: [[-1, 1, 0], [0, 1, 1], [-1, 1, 1]] },
         { pos: [1, 1, 1], uv: [1, 1], ao: [[1, 1, 0], [0, 1, 1], [1, 1, 1]] },
         { pos: [1, 1, 0], uv: [1, 0], ao: [[1, 1, 0], [0, 1, -1], [1, 1, -1]] },
         { pos: [0, 1, 0], uv: [0, 0], ao: [[-1, 1, 0], [0, 1, -1], [-1, 1, -1]] }
       ]},
-      // -Y (Dessous)
       { dir: [0, -1, 0], shade: 0.56, corners: [
         { pos: [0, 0, 0], uv: [0, 1], ao: [[-1, -1, 0], [0, -1, -1], [-1, -1, -1]] },
         { pos: [1, 0, 0], uv: [1, 1], ao: [[1, -1, 0], [0, -1, -1], [1, -1, -1]] },
         { pos: [1, 0, 1], uv: [1, 0], ao: [[1, -1, 0], [0, -1, 1], [1, -1, 1]] },
         { pos: [0, 0, 1], uv: [0, 0], ao: [[-1, -1, 0], [0, -1, 1], [-1, -1, 1]] }
       ]},
-      // +Z (Avant)
       { dir: [0, 0, 1], shade: 0.72, corners: [
         { pos: [0, 0, 1], uv: [0, 1], ao: [[-1, 0, 1], [0, -1, 1], [-1, -1, 1]] },
         { pos: [1, 0, 1], uv: [1, 1], ao: [[1, 0, 1], [0, -1, 1], [1, -1, 1]] },
         { pos: [1, 1, 1], uv: [1, 0], ao: [[1, 0, 1], [0, 1, 1], [1, 1, 1]] },
         { pos: [0, 1, 1], uv: [0, 0], ao: [[-1, 0, 1], [0, 1, 1], [-1, 1, 1]] }
       ]},
-      // -Z (Arrière)
       { dir: [0, 0, -1], shade: 0.72, corners: [
         { pos: [1, 0, 0], uv: [0, 1], ao: [[1, 0, -1], [0, -1, -1], [1, -1, -1]] },
         { pos: [0, 0, 0], uv: [1, 1], ao: [[-1, 0, -1], [0, -1, -1], [-1, -1, -1]] },
@@ -1868,12 +1783,12 @@
       inventoryOpen: false,
       chatOpen: false,
       f3Open: false,
-      gamemode: "survival", // survival, creative, adventure, spectator
+      gamemode: "survival",
       worldId: null,
       worldName: "Monde VoxelPrime",
       seed: "VoxelPrime",
       worldType: "default",
-      timeOfDay: 6000, // 0..24000 (6000 = midi, 18000 = minuit)
+      timeOfDay: 6000,
       settings: {
         fov: 75,
         renderDistance: 8,
@@ -1911,7 +1826,7 @@
       },
       chunks: new Map(),
       chunkQueue: [],
-      modifiedBlocks: new Map(), // "wx,wy,wz" -> blockId
+      modifiedBlocks: new Map(),
       mobs: [],
       activeTnts: [],
       mining: {
@@ -1923,7 +1838,6 @@
       mods: []
     };
 
-    // Initialisation Three.js
     const container = document.getElementById("game-container");
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 250);
@@ -1932,7 +1846,6 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     container.appendChild(renderer.domElement);
 
-    // Atlas et matériaux du monde
     const atlas = createProceduralTextureAtlas();
     const opaqueMaterial = new THREE.MeshBasicMaterial({
       map: atlas.texture,
@@ -1942,17 +1855,15 @@
       map: atlas.texture,
       vertexColors: true,
       transparent: true,
-      alphaTest: 0.08,
+      alphaTest: 0.02, // Seuil abaissé pour éviter les bugs de frontière de chunks aquatiques
       depthWrite: false,
       side: THREE.DoubleSide
     });
 
-    // Brouillard synchronisé avec le ciel
     const fog = new THREE.Fog(0x88b8e8, 30, 120);
     scene.fog = fog;
     scene.background = new THREE.Color(0x88b8e8);
 
-    // Dôme céleste 3D (Soleil, Lune, Étoiles, Nuages)
     const skyGroup = new THREE.Group();
     scene.add(skyGroup);
 
@@ -1968,7 +1879,6 @@
     );
     skyGroup.add(moonMesh);
 
-    // Champ d'étoiles
     const starGeo = new THREE.BufferGeometry();
     const starPts = [];
     for (let i = 0; i < 450; i++) {
@@ -1982,7 +1892,6 @@
     const starsPoints = new THREE.Points(starGeo, starMat);
     skyGroup.add(starsPoints);
 
-    // Nuages volumétriques plats défilants
     const cloudsGroup = new THREE.Group();
     const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78, fog: true });
     for (let i = 0; i < 28; i++) {
@@ -1994,7 +1903,6 @@
     }
     scene.add(cloudsGroup);
 
-    // Boîte de sélection filaire autour du bloc visé (sans contour noir permanent sur les blocs)
     const selectionBox = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(1.006, 1.006, 1.006)),
       new THREE.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.65 })
@@ -2041,7 +1949,6 @@
         chunk.data[lx + CHUNK_SIZE * (lz + CHUNK_SIZE * wy)] = blockId;
         chunk.dirty = true;
       }
-      // Marquer les chunks voisins si le bloc est sur une bordure
       if (lx === 0) markChunkDirty(cx - 1, cz);
       if (lx === CHUNK_SIZE - 1) markChunkDirty(cx + 1, cz);
       if (lz === 0) markChunkDirty(cx, cz - 1);
@@ -2059,7 +1966,6 @@
       return def ? (def.solid && !def.transparent) : false;
     }
 
-    // Construit les BufferGeometry fusionnées (opaque + transparent) d'un chunk
     function buildChunkMesh(chunk) {
       const opPos = [], opNorm = [], opUv = [], opCol = [], opIdx = [];
       const trPos = [], trNorm = [], trUv = [], trCol = [], trIdx = [];
@@ -2068,7 +1974,7 @@
       const wz0 = chunk.cz * CHUNK_SIZE;
       const uvStepU = 1 / ATLAS_COLS;
       const uvStepV = 1 / ATLAS_ROWS;
-      const pad = 0.0015; // Évite le saignement entre tuiles de l'atlas
+      const pad = 0.0015;
 
       for (let y = 0; y < CHUNK_HEIGHT; y++) {
         for (let lz = 0; lz < CHUNK_SIZE; lz++) {
@@ -2094,14 +2000,12 @@
               const nz = wz + face.dir[2];
               const neighborId = getBlockWorld(nx, ny, nz);
 
-              // Culling : masquer les faces internes cachées
               if (!isTrans) {
                 if (isOpaqueBlock(neighborId)) continue;
               } else {
                 if (neighborId === id || isOpaqueBlock(neighborId)) continue;
               }
 
-              // Sélection de la tuile (0=top, 1=side, 2=bottom)
               const texIdx = f === 2 ? def.tex[0] : (f === 3 ? def.tex[2] : def.tex[1]);
               const colTile = texIdx % ATLAS_COLS;
               const rowTile = Math.floor(texIdx / ATLAS_COLS);
@@ -2110,12 +2014,10 @@
               const v0 = rowTile * uvStepV + pad;
               const v1 = (rowTile + 1) * uvStepV - pad;
 
-              // Teinte de biome (herbe & feuillages)
               let tintR = 1.0, tintG = 1.0, tintB = 1.0;
               if (def.biomeTintTop && f === 2) {
                 [tintR, tintG, tintB] = biome.grassColor;
               } else if (def.biomeTintSideOverlay && f !== 2 && f !== 3) {
-                // Mélange subtil sur les côtés d'herbe
                 tintR = 0.72 + biome.grassColor[0] * 0.35;
                 tintG = 0.72 + biome.grassColor[1] * 0.35;
                 tintB = 0.72 + biome.grassColor[2] * 0.35;
@@ -2137,7 +2039,6 @@
                 targetNorm.push(face.dir[0], face.dir[1], face.dir[2]);
                 targetUv.push(corner.uv[0] === 0 ? u0 : u1, corner.uv[1] === 0 ? v0 : v1);
 
-                // Calcul de l'Ambient Occlusion (AO) par sommet
                 let aoFactor = 1.0;
                 if (state.settings.aoEnabled && !def.emissive && !isTrans) {
                   const s1 = isOpaqueBlock(getBlockWorld(wx + corner.ao[0][0], y + corner.ao[0][1], wz + corner.ao[0][2])) ? 1 : 0;
@@ -2157,7 +2058,6 @@
         }
       }
 
-      // Libération propre des anciennes géométries avant remplacement
       if (chunk.opaqueMesh) {
         scene.remove(chunk.opaqueMesh);
         chunk.opaqueMesh.geometry.dispose();
@@ -2197,7 +2097,7 @@
     }
 
     /*************************************************************************
-     * 9. STREAMING DE CHUNKS PAR ANNEAUX CONCENTRIQUES (BUDGET PAR FRAME)
+     * 9. STREAMING DE CHUNKS PAR ANNEAUX CONCENTRIQUES (BUDGET PAR FRAME OPTIMISÉ CRÉATIF)
      *************************************************************************/
     function clearAllChunks() {
       for (const chunk of state.chunks.values()) {
@@ -2214,7 +2114,6 @@
       state.chunkQueue = [];
     }
 
-    // Pré-génère immédiatement la zone autour d'une position (anti-écran noir / anti-chute)
     function pregenerateArea(wx, wz, radius = 3) {
       const pcx = Math.floor(wx / CHUNK_SIZE);
       const pcz = Math.floor(wz / CHUNK_SIZE);
@@ -2244,7 +2143,6 @@
       const pcz = Math.floor(state.player.pos.z / CHUNK_SIZE);
       const rd = state.settings.renderDistance;
 
-      // 1. Déchargement propre des chunks hors portée
       for (const [key, chunk] of state.chunks.entries()) {
         if (Math.abs(chunk.cx - pcx) > rd + 1 || Math.abs(chunk.cz - pcz) > rd + 1) {
           if (chunk.opaqueMesh) {
@@ -2259,7 +2157,6 @@
         }
       }
 
-      // 2. Planification par anneaux concentriques
       const needed = [];
       for (let r = 0; r <= rd; r++) {
         for (let dx = -r; dx <= r; dx++) {
@@ -2277,8 +2174,8 @@
         }
       }
 
-      // Budget strict par frame : max 2 chunks générés/maillés par frame pour éviter tout gel
-      let budget = 2;
+      // Budget par frame augmenté à 4 en mode créatif/survol pour garantir zéro lag lors des déplacements rapides
+      let budget = (state.gamemode === "creative" || state.gamemode === "spectator") ? 4 : 2;
       for (let i = 0; i < needed.length && budget > 0; i++) {
         const { cx, cz } = needed[i];
         const key = chunkKey(cx, cz);
@@ -2424,7 +2321,6 @@
       head.position.y = 1.35 * s;
       group.add(head);
 
-      // Yeux
       const eyeMat = new THREE.MeshBasicMaterial({ color: spec.hostile ? 0x1a1a1a : 0x222222 });
       const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08 * s, 0.08 * s, 0.05 * s), eyeMat);
       eyeL.position.set(-0.12 * s, 1.38 * s, 0.25 * s);
@@ -2432,7 +2328,6 @@
       eyeR.position.x = 0.12 * s;
       group.add(eyeL, eyeR);
 
-      // Pattes articulées
       const legGeo = new THREE.BoxGeometry(0.2 * s, 0.45 * s, 0.2 * s);
       const legMat = new THREE.MeshBasicMaterial({ color: spec.bodyCol });
       const legs = [];
@@ -2470,14 +2365,12 @@
         const m = state.mobs[i];
         const distToPlayer = m.pos.distanceTo(pPos);
 
-        // Déchargement si trop loin
         if (distToPlayer > 95) {
           scene.remove(m.mesh);
           state.mobs.splice(i, 1);
           continue;
         }
 
-        // IA de déplacement
         m.aiTimer -= dt;
         const aggro = m.spec.hostile && state.gamemode === "survival" && distToPlayer < 16;
 
@@ -2501,13 +2394,11 @@
             m.pos.x = nx;
             m.pos.z = nz;
           } else if (!isOpaqueBlock(headBlock)) {
-            // Saut par-dessus un bloc de 1 de haut
             m.velY = 6.2;
           } else {
             m.yaw += Math.PI * 0.6;
           }
 
-          // Oscillation des pattes
           const swing = Math.sin(performance.now() * 0.01) * 0.55;
           m.legs[0].rotation.x = swing;
           m.legs[3].rotation.x = swing;
@@ -2515,7 +2406,6 @@
           m.legs[2].rotation.x = -swing;
         }
 
-        // Gravité mob
         m.velY -= GRAVITY * dt;
         m.pos.y += m.velY * dt;
         const groundY = Math.floor(m.pos.y);
@@ -2526,7 +2416,6 @@
 
         m.mesh.rotation.y = m.yaw;
 
-        // Attaque au corps-à-corps ou explosion Creeper
         if (aggro && distToPlayer < 1.85) {
           if (m.type === "creeper") {
             m.fuseTimer += dt;
@@ -2608,7 +2497,6 @@
         damagePlayer(2);
       }
 
-      // Vecteurs avant/droite calibrés avec la caméra
       const forward = new THREE.Vector3(-Math.sin(p.yaw), 0, -Math.cos(p.yaw));
       const right = new THREE.Vector3(Math.cos(p.yaw), 0, -Math.sin(p.yaw));
 
@@ -2622,15 +2510,15 @@
       if (len > 0) { moveX /= len; moveZ /= len; }
 
       const sprint = state.keys["ControlLeft"] || state.keys["ControlRight"];
-      const baseSpeed = (p.flying ? 11.5 : (sprint ? 6.8 : 4.6)) * (inWater ? 0.55 : 1.0);
+      const baseSpeed = (p.flying ? 13.5 : (sprint ? 6.8 : 4.6)) * (inWater ? 0.55 : 1.0); // Vitesse de vol augmentée et fluide
 
       p.vel.x = moveX * baseSpeed;
       p.vel.z = moveZ * baseSpeed;
 
       if (p.flying || state.gamemode === "spectator") {
         p.vel.y = 0;
-        if (state.keys["Space"]) p.vel.y = 8.5;
-        if (state.keys["ShiftLeft"] || state.keys["ShiftRight"]) p.vel.y = -8.5;
+        if (state.keys["Space"]) p.vel.y = 9.5;
+        if (state.keys["ShiftLeft"] || state.keys["ShiftRight"]) p.vel.y = -9.5;
         p.fallStartY = null;
       } else if (inWater) {
         p.vel.y = Math.max(p.vel.y - GRAVITY * 0.25 * dt, -3.5);
@@ -2644,7 +2532,6 @@
         }
       }
 
-      // Déplacement par axes séparés (glissement fluide contre les murs)
       const nextX = THREE.MathUtils.clamp(p.pos.x + p.vel.x * dt, -WORLD_HALF_SIZE + 2, WORLD_HALF_SIZE - 2);
       if (!checkPlayerCollision(nextX, p.pos.y, p.pos.z)) {
         p.pos.x = nextX;
@@ -2676,7 +2563,6 @@
         p.vel.y = 0;
       }
 
-      // Bruits de pas
       if (p.onGround && len > 0.1) {
         stepTimer += dt * (sprint ? 1.4 : 1.0);
         if (stepTimer > 0.38) {
@@ -2685,28 +2571,21 @@
         }
       }
 
-      // Mise à jour de la caméra (calibration exacte : gauche = gauche, droite = droite, haut = haut, bas = bas)
       camera.position.set(p.pos.x, p.pos.y + 1.56, p.pos.z);
       camera.rotation.order = "YXZ";
       camera.rotation.y = p.yaw;
       camera.rotation.x = p.pitch;
     }
 
-    // Contrôle souris PointerLock
     document.addEventListener("mousemove", (e) => {
       if (document.pointerLockElement !== renderer.domElement) return;
       const sens = 0.0022 * state.settings.sensitivity;
-      // Souris gauche (movementX < 0) -> yaw augmente -> regarde à gauche
-      // Souris droite (movementX > 0) -> yaw diminue -> regarde à droite
       state.player.yaw -= e.movementX * sens;
-      // Souris haut (movementY < 0) -> pitch augmente -> regarde en haut
-      // Souris bas (movementY > 0) -> pitch diminue -> regarde en bas
       state.player.pitch -= e.movementY * sens;
-      const maxPitch = Math.PI * 0.494; // +-89°
+      const maxPitch = Math.PI * 0.494;
       state.player.pitch = Math.max(-maxPitch, Math.min(maxPitch, state.player.pitch));
     });
 
-    // Clics souris (minage, pose de bloc, attaque mob, utilisation d'objet)
     let isLeftMouseDown = false;
     renderer.domElement.addEventListener("mousedown", (e) => {
       if (!state.running || state.paused || state.inventoryOpen || state.chatOpen) return;
@@ -2734,7 +2613,6 @@
     window.addEventListener("contextmenu", (e) => e.preventDefault());
 
     function handlePrimaryAction() {
-      // 1. Vérifier si une créature est devant le joueur
       const lookDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
       for (let i = state.mobs.length - 1; i >= 0; i--) {
         const m = state.mobs[i];
@@ -2756,7 +2634,6 @@
         }
       }
 
-      // 2. Casse instantanée en Créatif
       const hit = raycastBlock(6.0);
       if (hit && state.gamemode === "creative") {
         if (hit.id !== BLOCK.BEDROCK) {
@@ -2809,7 +2686,6 @@
       const hit = raycastBlock(6.0);
       const slot = state.player.hotbar[state.player.selectedSlot];
 
-      // Interaction avec un bloc existant (ex: allumer TNT ou ouvrir établi)
       if (hit) {
         if (hit.id === BLOCK.TNT) {
           igniteTnt(hit.x, hit.y, hit.z);
@@ -2824,7 +2700,6 @@
       if (!slot) return;
       const spec = SPECIAL_ITEMS[slot.id];
 
-      // Objets spéciaux
       if (spec) {
         if (spec.type === "food") {
           state.player.health = Math.min(20, state.player.health + spec.heal);
@@ -2852,13 +2727,11 @@
         return;
       }
 
-      // Pose de bloc standard
       if (hit && state.gamemode !== "adventure" && state.gamemode !== "spectator") {
         const px = hit.x + hit.normal.x;
         const py = hit.y + hit.normal.y;
         const pz = hit.z + hit.normal.z;
 
-        // Ne pas poser un bloc à l'intérieur du joueur
         const pBoxMinX = state.player.pos.x - PLAYER_RADIUS;
         const pBoxMaxX = state.player.pos.x + PLAYER_RADIUS;
         const pBoxMinY = state.player.pos.y;
@@ -2908,9 +2781,8 @@
     function updateSkyAndFog(dt) {
       state.timeOfDay = (state.timeOfDay + dt * 20) % 24000;
       const angle = ((state.timeOfDay - 6000) / 24000) * Math.PI * 2;
-      const sunY = Math.cos(angle); // 1 à midi, -1 à minuit
+      const sunY = Math.cos(angle);
 
-      // Synchronisation caméra
       skyGroup.position.copy(camera.position);
       cloudsGroup.position.x = camera.position.x + ((performance.now() * 0.0025) % 240);
       cloudsGroup.position.z = camera.position.z;
@@ -2923,7 +2795,6 @@
       moonMesh.position.set(-Math.sin(angle) * orbitR, -Math.cos(angle) * orbitR, 35);
       moonMesh.lookAt(camera.position);
 
-      // Couleur du ciel & brouillard parfaitement raccordés (jamais d'écran gris)
       const dayFactor = THREE.MathUtils.clamp((sunY + 0.25) / 0.65, 0, 1);
       const sunsetFactor = Math.max(0, 1 - Math.abs(sunY) * 4.5);
 
@@ -3016,7 +2887,6 @@
       }
     }
 
-    // Inventaire & Craft rapide 2x2
     const craftSlots = [null, null, null, null];
     let craftOutput = null;
 
@@ -3114,7 +2984,6 @@
       };
     }
 
-    // Mise à jour F3
     let fpsFrames = 0, fpsLastTime = performance.now(), currentFps = 60;
     function updateF3Overlay() {
       fpsFrames++;
@@ -3149,7 +3018,7 @@
     }
 
     /*************************************************************************
-     * 15. CONSOLE DE COMMANDES & CHAT (/gamemode, /tp, /time, /summon, /biome, /structure, etc.)
+     * 15. CONSOLE DE COMMANDES & CHAT
      *************************************************************************/
     const COMMAND_LIST = [
       "/gamemode survival", "/gamemode creative", "/gamemode adventure", "/gamemode spectator",
@@ -3243,7 +3112,6 @@
       addChatMessage(`Téléportation vers ${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)}`, "#77ff77");
     }
 
-    // Recherche déterministe de biome ou structure jusqu'à +-150 000
     function locateTarget(predicate, step = 64, maxSteps = 450) {
       const sx = Math.floor(state.player.pos.x);
       const sz = Math.floor(state.player.pos.z);
@@ -3293,7 +3161,7 @@
           if (!isNaN(x) && !isNaN(z)) {
             teleportPlayer(x, isNaN(y) ? null : y, z);
           } else {
-            addChatMessage("Usage : /tp <x> <y> <z> (ex: /tp 125000 80 -95000)", "#ff7777");
+            addChatMessage("Usage : /tp <x> <y> <z>", "#ff7777");
           }
           break;
         }
@@ -3331,7 +3199,7 @@
             giveItemToPlayer(id, qty);
             addChatMessage(`Donné ${qty}x ${foundEntry[1].name}`, "#77ff77");
           } else {
-            addChatMessage("Objet introuvable. Ex: /give diamant, /give tnt, /give verre, /give pomme", "#ff7777");
+            addChatMessage("Objet introuvable.", "#ff7777");
           }
           break;
         }
@@ -3373,7 +3241,7 @@
               return;
             }
           }
-          addChatMessage("Aucune caverne directement sous vos pieds, essayez un peu plus loin !", "#ffaa55");
+          addChatMessage("Aucune caverne directement sous vos pieds.", "#ffaa55");
           break;
         }
 
@@ -3381,7 +3249,7 @@
           const loc = locateTarget((tx, tz) => {
             const cx = Math.floor(tx / CHUNK_SIZE);
             const cz = Math.floor(tz / CHUNK_SIZE);
-            return worldGen.noise.hash2D(cx * 31 + 7, cz * 31 - 13) < 0.026 && worldGen.getSurfaceHeight(tx, tz) > WATER_LEVEL + 1;
+            return worldGen.noise.hash2D(cx * 31 + 7, cz * 31 - 13) < 0.022 && worldGen.getSurfaceHeight(tx, tz) > WATER_LEVEL + 1;
           }, 16, 400);
           if (loc) {
             const cx = Math.floor(loc.x / CHUNK_SIZE) * CHUNK_SIZE + 8;
@@ -3574,7 +3442,6 @@
       const list = loadSavedWorlds();
       const idx = list.findIndex(w => w.id === state.worldId);
       if (idx !== -1) {
-        // Limiter les deltas enregistrés à 4000 blocs pour rester ultra-léger en localStorage
         const deltas = Array.from(state.modifiedBlocks.entries()).slice(-4000);
         list[idx] = {
           ...list[idx],
@@ -3622,7 +3489,6 @@
 
       worldGen = new WorldGenerator(state.seed, state.worldType);
 
-      // Position de départ garantie sur sol solide
       if (worldObj.playerPos) {
         state.player.pos.set(worldObj.playerPos.x, worldObj.playerPos.y, worldObj.playerPos.z);
         state.player.yaw = worldObj.playerPos.yaw || 0;
@@ -3634,10 +3500,8 @@
         state.player.pitch = 0;
       }
 
-      // Pré-génération immédiate de la zone d'apparition avant la première frame
       pregenerateArea(state.player.pos.x, state.player.pos.z, 3);
 
-      // Apparition de quelques créatures autour du joueur
       const mobTypes = ["cochon", "mouton", "vache", "poulet"];
       for (let i = 0; i < 6; i++) {
         const mx = state.player.pos.x + (Math.random() - 0.5) * 32;
@@ -3710,7 +3574,6 @@
       document.getElementById("btn-opt-clouds").textContent = `Nuages 3D : ${state.settings.cloudsEnabled ? "OUI" : "NON"}`;
     }
 
-    // Packs & Mods intégrés de démonstration + importateur de fichiers .css et .html
     state.packs.push({
       id: "pack_cinematic",
       name: "Pack Atmosphère Dorée (Démo .css)",
@@ -3739,7 +3602,6 @@
       <\/script>`
     });
 
-    // API publique exposée aux Mods .html
     window.VoxelPrimeAPI = {
       getPlayerPosition: () => ({ x: state.player.pos.x, y: state.player.pos.y, z: state.player.pos.z }),
       setBlock: (x, y, z, id) => setBlockWorld(Math.floor(x), Math.floor(y), Math.floor(z), id),
@@ -3807,7 +3669,6 @@
         try {
           const wrapper = document.createElement("div");
           wrapper.setAttribute("data-mod-id", mod.id);
-          // Extraction propre des balises HTML et exécution isolée des scripts
           const parser = new DOMParser();
           const doc = parser.parseFromString(mod.content, "text/html");
           Array.from(doc.body.children).forEach(node => {
@@ -3926,7 +3787,6 @@
         return;
       }
 
-      // Double-espace pour activer/désactiver le vol en Créatif
       if (e.code === "Space" && !state.keys["Space"]) {
         const now = performance.now();
         if (now - state.player.lastSpaceTime < 280 && (state.gamemode === "creative" || state.gamemode === "spectator")) {
@@ -3935,7 +3795,6 @@
         state.player.lastSpaceTime = now;
       }
 
-      // Sélection rapide Hotbar 1-9
       if (e.code.startsWith("Digit")) {
         const num = parseInt(e.code.replace("Digit", ""), 10);
         if (num >= 1 && num <= 9) {
@@ -3968,7 +3827,6 @@
       return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    // Phrases splash aléatoires style Minecraft
     const SPLASHES = [
       "300 000 x 300 000 Blocs !",
       "Herbe dynamique par biome !",
@@ -3978,7 +3836,6 @@
     ];
     document.getElementById("splash-text").textContent = SPLASHES[Math.floor(Math.random() * SPLASHES.length)];
 
-    // Boucle principale d'animation
     let lastFrameTime = performance.now();
     function animate() {
       requestAnimationFrame(animate);
@@ -3997,7 +3854,6 @@
         updateMobs(dt);
         updateTnts(dt);
 
-        // Mise à jour du contour filaire de sélection sur le bloc ciblé
         const hit = raycastBlock(6.0);
         if (hit && !state.paused && !state.inventoryOpen) {
           selectionBox.visible = true;
