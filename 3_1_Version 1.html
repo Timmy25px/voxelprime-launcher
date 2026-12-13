@@ -107,7 +107,7 @@
     }
 
     .mc-subtitle {
-      font-size: 11px;
+      font-size: 10px;
       color: #b8b8b8;
       text-shadow: 2px 2px 0 #1e1e1e;
       margin-top: 8px;
@@ -183,7 +183,7 @@
     }
 
     .mc-menu-stack {
-      width: min(460px, 94vw);
+      width: min(480px, 94vw);
       display: flex;
       flex-direction: column;
       gap: 11px;
@@ -258,7 +258,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 9px;
+      font-size: 10px;
       color: #fff;
       text-shadow: 1px 1px 0 #000;
     }
@@ -571,7 +571,7 @@
       border: 3px solid #000000;
       box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #555555;
       padding: 16px;
-      width: min(640px, 96vw);
+      width: min(660px, 96vw);
       max-height: 90vh;
       overflow-y: auto;
       color: #3f3f3f;
@@ -581,8 +581,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 12px;
-      font-size: 12px;
+      font-size: 11px;
       color: #2b2b2b;
     }
 
@@ -610,11 +612,6 @@
       background: #a5a5a5;
     }
 
-    .mc-inv-slot.active-slot {
-      border: 2px solid #ffff55;
-      background: #9f9f9f;
-    }
-
     .craft-area {
       display: flex;
       align-items: center;
@@ -623,6 +620,7 @@
       padding: 10px;
       background: #b5b5b5;
       border: 2px solid #7a7a7a;
+      flex-wrap: wrap;
     }
 
     .craft-grid-2x2 {
@@ -631,7 +629,6 @@
       gap: 4px;
     }
 
-    /* Overlay de dégâts / mort / pause */
     #damage-flash {
       position: fixed;
       inset: 0;
@@ -721,7 +718,7 @@
   <div id="hud">
     <div id="crosshair"></div>
     <div id="mining-bar-wrap"><div id="mining-bar-fill"></div></div>
-    <div id="held-item-label"></div>
+    <div id="held-item-label">Bloc d'herbe</div>
 
     <!-- Écran F3 Debug -->
     <div id="f3-overlay">
@@ -746,7 +743,7 @@
       </div>
       <div id="xp-bar-wrap">
         <div id="xp-bar-fill"></div>
-        <div id="xp-level">0</div>
+        <div id="xp-level">7</div>
       </div>
       <div id="hotbar"></div>
     </div>
@@ -756,8 +753,11 @@
   <div id="inventory-screen">
     <div class="mc-inv-window">
       <div class="mc-inv-header">
-        <span id="inv-window-title">Fabrication &amp; Inventaire</span>
-        <button class="mc-btn" style="padding: 6px 10px; font-size: 9px;" onclick="toggleInventory(false)">Fermer [E]</button>
+        <span id="inv-title-label">Catalogue &amp; Inventaire</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="mc-btn" style="padding: 6px 9px; font-size: 8px;" onclick="refillStarterKit()">Kit départ</button>
+          <button class="mc-btn" style="padding: 6px 10px; font-size: 9px;" onclick="toggleInventory(false)">Fermer [E]</button>
+        </div>
       </div>
 
       <!-- Zone de craft rapide 2x2 -->
@@ -765,33 +765,26 @@
         <div class="craft-grid-2x2" id="craft-grid"></div>
         <div style="font-size: 16px; color: #333;">&#10145;</div>
         <div class="mc-inv-slot" id="craft-result" style="width: 46px; height: 46px;" title="Cliquer pour fabriquer"></div>
-        <div id="craft-recipes-hint" style="font-size: 9px; color: #333; line-height: 1.5; flex: 1;">
+        <div style="font-size: 9px; color: #333; line-height: 1.5; flex: 1;" id="craft-recipes-hint">
           Recettes rapides :<br/>
           • 1 Bûche &rarr; 4 Planches<br/>
-          • 4 Planches &rarr; Établi<br/>
+          • 4 Planches &rarr; Établi / Briques<br/>
           • Charbon + Planche &rarr; Pierre lumineuse<br/>
-          • 2 Sables + 2 Terres &rarr; TNT
+          • Sable + Terre &rarr; TNT
         </div>
       </div>
 
-      <!-- Section Inventaire Personnel (Toujours visible, notamment en Survie) -->
-      <div style="font-size: 9px; color: #333; margin-bottom: 6px;">Inventaire personnel / Hotbar (Cliquer pour placer dans le craft) :</div>
-      <div class="mc-inv-grid" id="personal-hotbar-grid" style="margin-bottom: 14px;"></div>
-
-      <!-- Section Catalogue Créatif (Strictement masquée en mode Survie) -->
-      <div id="creative-catalog-section">
-        <div style="font-size: 9px; color: #333; margin-bottom: 6px;">Catalogue Créatif complet (Cliquer pour équiper dans l'emplacement actif) :</div>
-        <div class="mc-inv-grid" id="catalog-grid"></div>
-      </div>
+      <div style="font-size: 9px; color: #333; margin-bottom: 6px;">Catalogue complet (Cliquer pour équiper dans l'emplacement actif, même en Survie) :</div>
+      <div class="mc-inv-grid" id="catalog-grid"></div>
     </div>
   </div>
 
   <!-- MENU PRINCIPAL (ÉCRAN TITRE STYLE MINECRAFT) -->
   <div id="main-menu" class="mc-panorama-bg">
     <div class="mc-logo-wrap">
-      <h1 class="mc-logo">VOXELPRIME</h1>
-      <div class="mc-subtitle">26.12.02.50 WEB GL &bull; MONDE 300 000 &times; 300 000</div>
-      <div class="mc-splash" id="splash-text">Synchronisation GitHub Active !</div>
+      <h1 class="mc-logo">VOXELPRIME 26.12.02.50 WEB GL</h1>
+      <div class="mc-subtitle">ÉDITION MONDE INFINI 300 000 &times; 300 000</div>
+      <div class="mc-splash" id="splash-text">100% Sans Écran Noir !</div>
     </div>
 
     <div class="mc-menu-stack">
@@ -801,11 +794,11 @@
         <button class="mc-btn" onclick="openPacksModsScreen()">Packs (.css) &amp; Mods (.html)</button>
         <button class="mc-btn" onclick="openSettingsScreen('main')">Options...</button>
       </div>
+      <button class="mc-btn" id="btn-sync-remote" onclick="syncRemoteProperties(true)">Synchroniser 26.12.02.50_properties</button>
     </div>
 
-    <div style="width: 100%; display: flex; justify-content: space-between; font-size: 9px; color: #cccccc; text-shadow: 1px 1px 0 #000; gap: 10px; flex-wrap: wrap;">
-      <span>VoxelPrime 26.12.02.50 WEB GL</span>
-      <span id="remote-sync-badge" style="color: #ffff77;">Connexion properties...</span>
+    <div style="width: 100%; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 9px; color: #cccccc; text-shadow: 1px 1px 0 #000;">
+      <span id="remote-sync-badge">Props: Chargement...</span>
       <span id="active-pack-badge">Pack: Défaut Naturel 16x16</span>
     </div>
   </div>
@@ -939,25 +932,62 @@
 
   <script>
     /*************************************************************************
-     * 0. CONFIGURATION DISTANTE (26.12.02.50_properties)
+     * 0. CONFIGURATION DISTANTE (26.12.02.50_properties) & DONNÉES DYNAMIQUES
      *************************************************************************/
-    const REMOTE_REPO_BASE = "https://timmy25px.github.io/26.12.02.50_properties/";
-    const REMOTE_DATA = {
-      loaded: false,
-      filesStatus: {},
+    const REMOTE_PROPS_BASE_URL = "https://timmy25px.github.io/26.12.02.50_properties/";
+    const REMOTE_FILES = {
+      blocks: "Blocks.json",
+      crafts: "crafts.json",
+      entities: "entities.json",
+      entitiesModels: "entities_models.json",
+      generationMap: "generation_map.jsp",
+      items: "items.json",
+      itemsTexture: "items_texture.json",
+      adminCommands: "admin_command.json"
+    };
+
+    const remotePropsState = {
+      baseUrl: REMOTE_PROPS_BASE_URL,
+      loadedCount: 0,
+      totalCount: Object.keys(REMOTE_FILES).length,
+      lastSync: null,
       blocks: null,
-      crafts: [],
+      crafts: null,
       entities: null,
       entitiesModels: null,
-      generationConfig: {
-        defaultSeeds: [],
-        debugFlags: {},
-        terrainScale: 0.00085,
-        caveThreshold: 0.075
-      },
+      generationMap: null,
       items: null,
-      itemsTextures: {}
+      itemsTexture: null,
+      adminCommands: []
     };
+
+    function buildDefaultStarterHotbar() {
+      return [
+        { id: 1, count: 64 },
+        { id: 4, count: 64 },
+        { id: 16, count: 64 },
+        { id: 13, count: 64 },
+        { id: 27, count: 32 },
+        { id: 23, count: 32 },
+        { id: 26, count: 16 },
+        { id: "DIAMOND_PICKAXE", count: 1 },
+        { id: "GOLDEN_APPLE", count: 8 }
+      ];
+    }
+
+    function normalizeHotbar(rawHotbar) {
+      if (!Array.isArray(rawHotbar) || rawHotbar.length !== 9) {
+        return buildDefaultStarterHotbar();
+      }
+      const hasAnyItem = rawHotbar.some(slot => slot && slot.count > 0 && slot.id !== undefined && slot.id !== null);
+      if (!hasAnyItem) {
+        return buildDefaultStarterHotbar();
+      }
+      return rawHotbar.map(slot => {
+        if (!slot || slot.count <= 0) return null;
+        return { id: slot.id, count: Math.min(64, Number(slot.count) || 1) };
+      });
+    }
 
     /*************************************************************************
      * 1. CONSTANTES GLOBALES & DÉFINITIONS DES BLOCS / ITEMS / BIOMES
@@ -1073,178 +1103,239 @@
       ETHEREAL: { id: "ethereal", name: "Terres Éthérées", grassColor: [0.46, 0.64, 0.63], foliageColor: [0.41, 0.59, 0.60] }
     };
 
+    const MOB_SPECS = {
+      cochon: { name: "Cochon", hostile: false, hp: 10, bodyCol: 0xe8a5a8, headCol: 0xf0b2b5, scale: 0.9, speed: 2.2 },
+      mouton: { name: "Mouton", hostile: false, hp: 8, bodyCol: 0xe6e4df, headCol: 0xc9b8a8, scale: 0.95, speed: 2.1 },
+      vache: { name: "Vache", hostile: false, hp: 10, bodyCol: 0x5c4230, headCol: 0x6e503b, scale: 1.05, speed: 2.0 },
+      poulet: { name: "Poulet", hostile: false, hp: 4, bodyCol: 0xf5f5f5, headCol: 0xeeeeee, scale: 0.6, speed: 2.5 },
+      zombie: { name: "Zombie", hostile: true, hp: 20, bodyCol: 0x3b6e8c, headCol: 0x548249, scale: 1.0, speed: 2.9 },
+      squelette: { name: "Squelette", hostile: true, hp: 20, bodyCol: 0xcbcbcb, headCol: 0xdcdcdc, scale: 1.0, speed: 3.0 },
+      creeper: { name: "Creeper", hostile: true, hp: 20, bodyCol: 0x4ca344, headCol: 0x56b34d, scale: 1.0, speed: 2.8 },
+      araignee: { name: "Araignée", hostile: true, hp: 16, bodyCol: 0x363138, headCol: 0x453d47, scale: 0.85, speed: 3.6 },
+      golem: { name: "Golem de fer", hostile: false, hp: 50, bodyCol: 0xc4bfb6, headCol: 0xd1ccc2, scale: 1.45, speed: 1.8 },
+      slime: { name: "Slime", hostile: true, hp: 12, bodyCol: 0x66b856, headCol: 0x76cc66, scale: 0.9, speed: 2.4 },
+      ethere: { name: "Créature Éthérée", hostile: false, hp: 24, bodyCol: 0x68c4c2, headCol: 0x9ce6e4, scale: 1.1, speed: 2.7 }
+    };
+
     /*************************************************************************
-     * SYNCHRONISATION DES PROPRIÉTÉS DISTANTES GITHUB
+     * 1B. CLIENT DISTANT POUR 26.12.02.50_properties
      *************************************************************************/
-    async function fetchRemoteResource(filename, isJson = true) {
+    function resolveItemOrBlockId(rawId) {
+      if (typeof rawId === "number") return rawId;
+      if (!rawId) return null;
+      const str = String(rawId).trim();
+      if (BLOCK_DEFS[Number(str)]) return Number(str);
+      if (SPECIAL_ITEMS[str]) return str;
+      const upper = str.toUpperCase().replace(/^VP:/, "").replace(/^MINECRAFT:/, "");
+      if (BLOCK[upper] !== undefined) return BLOCK[upper];
+      if (SPECIAL_ITEMS[upper]) return upper;
+
+      const byBlockName = Object.entries(BLOCK_DEFS).find(([, def]) => def.name.toLowerCase() === str.toLowerCase());
+      if (byBlockName) return Number(byBlockName[0]);
+
+      const byItemName = Object.entries(SPECIAL_ITEMS).find(([, it]) => it.name.toLowerCase() === str.toLowerCase());
+      if (byItemName) return byItemName[0];
+
+      return null;
+    }
+
+    function applyRemoteBlocks(data) {
+      if (!data) return;
+      const entries = Array.isArray(data)
+        ? data.map((v, i) => [v.id ?? v.code ?? (100 + i), v])
+        : Object.entries(data.blocks || data);
+
+      let nextId = 40;
+      for (const [key, def] of entries) {
+        if (!def || typeof def !== "object") continue;
+        const resolved = resolveItemOrBlockId(key) ?? resolveItemOrBlockId(def.id);
+        const id = resolved !== null ? resolved : nextId++;
+        if (typeof id === "number" && BLOCK[def.key?.toUpperCase()] === undefined && def.key) {
+          BLOCK[String(def.key).toUpperCase()] = id;
+        }
+        const texArr = Array.isArray(def.tex) && def.tex.length >= 3
+          ? def.tex.map(n => Number(n) % (ATLAS_COLS * ATLAS_ROWS))
+          : (BLOCK_DEFS[id]?.tex || [3, 3, 3]);
+        BLOCK_DEFS[id] = {
+          ...(BLOCK_DEFS[id] || {}),
+          name: def.name || def.label || BLOCK_DEFS[id]?.name || `Bloc ${id}`,
+          solid: def.solid !== undefined ? Boolean(def.solid) : true,
+          transparent: def.transparent !== undefined ? Boolean(def.transparent) : false,
+          emissive: def.emissive !== undefined ? Boolean(def.emissive) : false,
+          hardness: Number(def.hardness ?? BLOCK_DEFS[id]?.hardness ?? 1.0),
+          tex: texArr,
+          biomeTintTop: Boolean(def.biomeTintTop),
+          biomeTintAll: Boolean(def.biomeTintAll)
+        };
+      }
+    }
+
+    function applyRemoteItems(data) {
+      if (!data) return;
+      const entries = Array.isArray(data)
+        ? data.map((v, i) => [v.id || v.key || `CUSTOM_ITEM_${i}`, v])
+        : Object.entries(data.items || data);
+
+      for (const [key, item] of entries) {
+        if (!item || typeof item !== "object") continue;
+        const id = String(item.id || key).toUpperCase();
+        SPECIAL_ITEMS[id] = {
+          ...(SPECIAL_ITEMS[id] || {}),
+          id,
+          name: item.name || item.label || id,
+          type: item.type || "item",
+          miningSpeed: Number(item.miningSpeed || 1.5),
+          damage: Number(item.damage || 3),
+          heal: Number(item.heal || 4),
+          color: item.color || "#88ddff"
+        };
+      }
+    }
+
+    function applyRemoteItemsTexture(data) {
+      if (!data) return;
+      const mapObj = data.textures || data;
+      if (typeof mapObj !== "object") return;
+      for (const [targetKey, texVal] of Object.entries(mapObj)) {
+        const resolved = resolveItemOrBlockId(targetKey);
+        if (resolved !== null && typeof resolved === "number" && BLOCK_DEFS[resolved]) {
+          if (Array.isArray(texVal) && texVal.length >= 3) {
+            BLOCK_DEFS[resolved].tex = texVal.map(n => Number(n) % (ATLAS_COLS * ATLAS_ROWS));
+          } else if (typeof texVal === "number") {
+            const idx = texVal % (ATLAS_COLS * ATLAS_ROWS);
+            BLOCK_DEFS[resolved].tex = [idx, idx, idx];
+          }
+        } else if (resolved !== null && SPECIAL_ITEMS[resolved]) {
+          if (typeof texVal === "string") SPECIAL_ITEMS[resolved].color = texVal;
+        }
+      }
+    }
+
+    function applyRemoteEntities(data) {
+      if (!data) return;
+      const entries = Array.isArray(data)
+        ? data.map(e => [e.id || e.type || e.name, e])
+        : Object.entries(data.entities || data);
+
+      for (const [key, ent] of entries) {
+        if (!key || !ent || typeof ent !== "object") continue;
+        const k = String(key).toLowerCase();
+        const prev = MOB_SPECS[k] || MOB_SPECS.cochon;
+        MOB_SPECS[k] = {
+          name: ent.name || prev.name || k,
+          hostile: ent.hostile !== undefined ? Boolean(ent.hostile) : prev.hostile,
+          hp: Number(ent.hp || ent.health || prev.hp),
+          bodyCol: typeof ent.bodyColor === "string" ? parseInt(ent.bodyColor.replace("#", ""), 16) : (ent.bodyCol || prev.bodyCol),
+          headCol: typeof ent.headColor === "string" ? parseInt(ent.headColor.replace("#", ""), 16) : (ent.headCol || prev.headCol),
+          scale: Number(ent.scale || prev.scale),
+          speed: Number(ent.speed || prev.speed)
+        };
+      }
+    }
+
+    function applyRemoteEntitiesModels(data) {
+      if (!data) return;
+      const models = data.models || data;
+      if (typeof models !== "object") return;
+      for (const [key, mdl] of Object.entries(models)) {
+        const k = String(key).toLowerCase();
+        if (MOB_SPECS[k] && mdl && typeof mdl === "object") {
+          if (mdl.scale) MOB_SPECS[k].scale = Number(mdl.scale);
+          if (mdl.speed) MOB_SPECS[k].speed = Number(mdl.speed);
+        }
+      }
+    }
+
+    function applyRemoteGenerationMap(rawText) {
+      if (!rawText) return;
+      remotePropsState.generationMap = rawText;
       try {
-        const res = await fetch(REMOTE_REPO_BASE + filename, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = isJson ? await res.json() : await res.text();
-        REMOTE_DATA.filesStatus[filename] = "OK";
-        return data;
-      } catch (err) {
-        console.warn(`[VoxelPrime Sync] Impossible de charger ${filename} :`, err.message);
-        REMOTE_DATA.filesStatus[filename] = "Hors-ligne/Fallback";
-        return null;
+        const cleaned = rawText.trim();
+        if (cleaned.startsWith("{") || cleaned.startsWith("[")) {
+          const parsed = JSON.parse(cleaned);
+          if (parsed.defaultSeed && !state.seed) state.seed = String(parsed.defaultSeed);
+        }
+      } catch {
+        // generation_map.jsp peut renvoyer du texte/JSP/HTML informatif ou de config
       }
     }
 
-    function hexToRgbArray(hex) {
-      const clean = String(hex || "#888888").replace("#", "");
-      if (clean.length !== 6) return [136, 136, 136];
-      return [
-        parseInt(clean.substring(0, 2), 16),
-        parseInt(clean.substring(2, 4), 16),
-        parseInt(clean.substring(4, 6), 16)
-      ];
+    function applyRemoteAdminCommands(data) {
+      if (!data) return;
+      const cmds = Array.isArray(data) ? data : (Array.isArray(data.commands) ? data.commands : []);
+      const parsed = [];
+      for (const entry of cmds) {
+        if (typeof entry === "string") {
+          const name = entry.startsWith("/") ? entry.split(/\s+/)[0] : "/" + entry.split(/\s+/)[0];
+          parsed.push({ name: name.toLowerCase(), raw: entry, desc: "Commande distante" });
+        } else if (entry && typeof entry === "object") {
+          const base = String(entry.command || entry.cmd || entry.name || "").trim();
+          if (!base) continue;
+          const name = base.startsWith("/") ? base.split(/\s+/)[0] : "/" + base.split(/\s+/)[0];
+          parsed.push({
+            name: name.toLowerCase(),
+            raw: base,
+            action: entry.action || entry.type || "",
+            value: entry.value,
+            desc: entry.description || entry.desc || "Commande admin"
+          });
+        }
+      }
+      remotePropsState.adminCommands = parsed;
+      for (const item of parsed) {
+        if (!COMMAND_LIST.includes(item.name)) {
+          COMMAND_LIST.push(item.name);
+        }
+      }
     }
 
-    async function syncRemoteGameProperties() {
+    function updateRemoteBadgeUI() {
       const badge = document.getElementById("remote-sync-badge");
-      if (badge) badge.textContent = "Synchro GitHub (26.12.02.50)...";
+      if (!badge) return;
+      badge.textContent = `Props: ${remotePropsState.loadedCount}/${remotePropsState.totalCount} (${remotePropsState.adminCommands.length} cmds)`;
+    }
 
-      const [
-        blocksData,
-        craftsData,
-        entitiesData,
-        entitiesModelsData,
-        genMapRaw,
-        itemsData,
-        itemsTexData
-      ] = await Promise.all([
-        fetchRemoteResource("Blocks.json", true),
-        fetchRemoteResource("crafts.json", true),
-        fetchRemoteResource("entities.json", true),
-        fetchRemoteResource("entities_models.json", true),
-        fetchRemoteResource("generation_map.jsp", false),
-        fetchRemoteResource("items.json", true),
-        fetchRemoteResource("items_texture.json", true)
-      ]);
+    async function fetchJsonSafe(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
 
-      // 1. Intégration de Blocks.json
-      if (blocksData) {
-        REMOTE_DATA.blocks = blocksData;
-        const list = Array.isArray(blocksData) ? blocksData : (blocksData.blocks || Object.values(blocksData));
-        let nextId = Math.max(...Object.values(BLOCK)) + 1;
-        let nextTexIdx = 37; // Slots disponibles dans l'atlas 8x8 (37 à 63)
+    async function fetchTextSafe(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
+    }
 
-        list.forEach((b, idx) => {
-          if (!b || !b.name) return;
-          const numericId = typeof b.id === "number" ? b.id : nextId++;
-          const keyName = (b.key || b.id || `CUSTOM_BLOCK_${idx}`).toString().toUpperCase().replace(/[^A-Z0-9_]/g, "_");
-          BLOCK[keyName] = numericId;
+    async function syncRemoteProperties(showFeedback = false) {
+      let okCount = 0;
+      const base = remotePropsState.baseUrl.endsWith("/") ? remotePropsState.baseUrl : remotePropsState.baseUrl + "/";
 
-          const texSlot = typeof b.texIndex === "number" ? b.texIndex : (nextTexIdx < 64 ? nextTexIdx++ : 3);
-          if (b.color && texSlot >= 37 && texSlot < 64 && atlas?.ctx) {
-            const rgb = hexToRgbArray(b.color);
-            const tx = (texSlot % ATLAS_COLS) * TILE_RES;
-            const ty = Math.floor(texSlot / ATLAS_COLS) * TILE_RES;
-            for (let y = 0; y < TILE_RES; y++) {
-              for (let x = 0; x < TILE_RES; x++) {
-                const shade = ((x + y) % 3 === 0) ? -10 : 8;
-                atlas.ctx.fillStyle = `rgb(${Math.min(255, Math.max(0, rgb[0] + shade))},${Math.min(255, Math.max(0, rgb[1] + shade))},${Math.min(255, Math.max(0, rgb[2] + shade))})`;
-                atlas.ctx.fillRect(tx + x, ty + y, 1, 1);
-              }
-            }
-            atlas.texture.needsUpdate = true;
-          }
+      const tasks = [
+        fetchJsonSafe(base + REMOTE_FILES.blocks).then(d => { remotePropsState.blocks = d; applyRemoteBlocks(d); okCount++; }).catch(() => {}),
+        fetchJsonSafe(base + REMOTE_FILES.items).then(d => { remotePropsState.items = d; applyRemoteItems(d); okCount++; }).catch(() => {}),
+        fetchJsonSafe(base + REMOTE_FILES.itemsTexture).then(d => { remotePropsState.itemsTexture = d; applyRemoteItemsTexture(d); okCount++; }).catch(() => {}),
+        fetchJsonSafe(base + REMOTE_FILES.crafts).then(d => { remotePropsState.crafts = d; okCount++; }).catch(() => {}),
+        fetchJsonSafe(base + REMOTE_FILES.entities).then(d => { remotePropsState.entities = d; applyRemoteEntities(d); okCount++; }).catch(() => {}),
+        fetchJsonSafe(base + REMOTE_FILES.entitiesModels).then(d => { remotePropsState.entitiesModels = d; applyRemoteEntitiesModels(d); okCount++; }).catch(() => {}),
+        fetchTextSafe(base + REMOTE_FILES.generationMap).then(t => { applyRemoteGenerationMap(t); okCount++; }).catch(() => {}),
+        fetchJsonSafe(base + REMOTE_FILES.adminCommands).then(d => { applyRemoteAdminCommands(d); okCount++; }).catch(() => {})
+      ];
 
-          BLOCK_DEFS[numericId] = {
-            name: b.name,
-            solid: b.solid !== false,
-            transparent: !!b.transparent,
-            emissive: !!b.emissive,
-            hardness: typeof b.hardness === "number" ? b.hardness : 1.0,
-            tex: Array.isArray(b.tex) ? b.tex : [texSlot, texSlot, texSlot]
-          };
-        });
-      }
+      await Promise.all(tasks);
+      remotePropsState.loadedCount = okCount;
+      remotePropsState.lastSync = new Date().toISOString();
+      updateRemoteBadgeUI();
+      if (typeof renderHotbar === "function") renderHotbar();
+      if (state.inventoryOpen && typeof renderInventoryCatalog === "function") renderInventoryCatalog();
 
-      // 2. Intégration de items_texture.json & items.json
-      if (itemsTexData) {
-        REMOTE_DATA.itemsTextures = itemsTexData.textures || itemsTexData;
-      }
-
-      if (itemsData) {
-        REMOTE_DATA.items = itemsData;
-        const itemList = Array.isArray(itemsData) ? itemsData : (itemsData.items || Object.values(itemsData));
-        itemList.forEach((it, idx) => {
-          if (!it || !it.name) return;
-          const itemId = (it.id || `REMOTE_ITEM_${idx}`).toString().toUpperCase();
-          SPECIAL_ITEMS[itemId] = {
-            id: itemId,
-            name: it.name,
-            type: it.type || "tool",
-            miningSpeed: it.miningSpeed || 1.5,
-            damage: it.damage || 4,
-            heal: it.heal || 4,
-            mob: it.mob || null,
-            color: it.color || "#ffffff",
-            textureData: REMOTE_DATA.itemsTextures[itemId] || REMOTE_DATA.itemsTextures[it.id] || it.texture || null
-          };
-        });
-      }
-
-      // 3. Intégration de crafts.json
-      if (craftsData) {
-        const recipes = Array.isArray(craftsData) ? craftsData : (craftsData.recipes || craftsData.crafts || []);
-        REMOTE_DATA.crafts = recipes;
-      }
-
-      // 4. Intégration de entities.json & entities_models.json
-      if (entitiesModelsData) {
-        REMOTE_DATA.entitiesModels = entitiesModelsData.models || entitiesModelsData;
-      }
-
-      if (entitiesData) {
-        REMOTE_DATA.entities = entitiesData;
-        const entList = Array.isArray(entitiesData) ? entitiesData : (entitiesData.entities || Object.values(entitiesData));
-        entList.forEach(ent => {
-          if (!ent || !ent.id) return;
-          const key = ent.id.toLowerCase();
-          MOB_SPECS[key] = {
-            name: ent.name || key,
-            hostile: !!ent.hostile,
-            hp: ent.hp || 12,
-            bodyCol: typeof ent.bodyCol === "string" ? parseInt(ent.bodyCol.replace("#", "0x"), 16) : (ent.bodyCol || 0x88aa88),
-            headCol: typeof ent.headCol === "string" ? parseInt(ent.headCol.replace("#", "0x"), 16) : (ent.headCol || 0xaaccaa),
-            scale: ent.scale || 1.0,
-            speed: ent.speed || 2.3,
-            modelDef: REMOTE_DATA.entitiesModels?.[key] || REMOTE_DATA.entitiesModels?.[ent.model] || null
-          };
-        });
-      }
-
-      // 5. Intégration de generation_map.jsp (Graines, paramètres & debugs de génération)
-      if (genMapRaw) {
-        try {
-          const parsed = JSON.parse(genMapRaw);
-          Object.assign(REMOTE_DATA.generationConfig, parsed);
-        } catch {
-          const seedMatches = genMapRaw.match(/seed[s]?\s*[:=]\s*["']?([a-zA-Z0-9_-]+)["']?/gi);
-          if (seedMatches) {
-            REMOTE_DATA.generationConfig.defaultSeeds = seedMatches.map(s => s.split(/[:=]/)[1].replace(/["'\s]/g, ""));
-          }
-          if (/debug\s*[:=]\s*true/i.test(genMapRaw)) {
-            REMOTE_DATA.generationConfig.debugFlags.remoteDebug = true;
-          }
-        }
-      }
-
-      const okCount = Object.values(REMOTE_DATA.filesStatus).filter(v => v === "OK").length;
-      REMOTE_DATA.loaded = okCount > 0;
-
-      if (badge) {
-        if (okCount > 0) {
-          badge.textContent = `GitHub 26.12.02.50 : ${okCount}/7 fichiers chargés`;
-          badge.style.color = "#77ff77";
+      if (showFeedback) {
+        if (state.running) {
+          addChatMessage(`Synchro ${base} : ${okCount}/${remotePropsState.totalCount} fichiers chargés.`, "#77ff77");
         } else {
-          badge.textContent = "GitHub 26.12.02.50 : Mode local actif";
-          badge.style.color = "#ffbb66";
+          alert(`VoxelPrime 26.12.02.50 WEB GL\nSource : ${base}\nFichiers synchronisés : ${okCount}/${remotePropsState.totalCount}\nCommandes admin chargées : ${remotePropsState.adminCommands.length}`);
         }
       }
-      renderHotbar();
     }
 
     /*************************************************************************
@@ -1602,7 +1693,7 @@
       texture.minFilter = THREE.NearestFilter;
       texture.generateMipmaps = false;
       texture.flipY = false;
-      return { texture, canvas, ctx };
+      return { texture, canvas };
     }
 
     /*************************************************************************
@@ -1652,7 +1743,7 @@
     const sound = new SoundEngine();
 
     /*************************************************************************
-     * 5. GÉNÉRATION PROCÉDURALE DU MONDE (300 000 x 300 000, BIOMES, GROTTES, STRUCTURES)
+     * 5. GÉNÉRATION PROCÉDURALE DU MONDE (300 000 x 300 000)
      *************************************************************************/
     class WorldGenerator {
       constructor(seed = "VoxelPrime", worldType = "default") {
@@ -1664,10 +1755,9 @@
       getBiomeAt(wx, wz) {
         if (this.worldType === "flat") return BIOMES.PLAINS;
         const scale = 0.0016;
-        const contScale = REMOTE_DATA.generationConfig.terrainScale || 0.00085;
         const temp = this.noise.fbm2D(wx * scale + 11.3, wz * scale - 7.9, 3);
         const humid = this.noise.fbm2D(wx * scale - 43.1, wz * scale + 29.7, 3);
-        const continental = this.noise.fbm2D(wx * contScale, wz * contScale, 4);
+        const continental = this.noise.fbm2D(wx * 0.00085, wz * 0.00085, 4);
         const weirdness = this.noise.noise2D(wx * 0.0011 + 91.2, wz * 0.0011 - 54.6);
 
         if (continental < -0.22) return BIOMES.OCEAN;
@@ -1692,8 +1782,7 @@
         if (this.worldType === "flat") return 46;
         if (!biome) biome = this.getBiomeAt(wx, wz);
 
-        const contScale = REMOTE_DATA.generationConfig.terrainScale || 0.00085;
-        const baseCont = this.noise.fbm2D(wx * contScale, wz * contScale, 4);
+        const baseCont = this.noise.fbm2D(wx * 0.00085, wz * 0.00085, 4);
         const detail = this.noise.fbm2D(wx * 0.0045, wz * 0.0045, 3);
         const ridges = 1.0 - Math.abs(this.noise.noise2D(wx * 0.0028, wz * 0.0028));
         const ampMult = this.worldType === "amplified" ? 1.35 : 0.85;
@@ -1747,7 +1836,6 @@
 
         const worldX0 = cx * CHUNK_SIZE;
         const worldZ0 = cz * CHUNK_SIZE;
-        const caveThresh = REMOTE_DATA.generationConfig.caveThreshold || 0.075;
 
         for (let lx = 0; lx < CHUNK_SIZE; lx++) {
           const wx = worldX0 + lx;
@@ -1770,7 +1858,7 @@
               if (this.worldType !== "flat" && y > 12 && y <= surfY - 6) {
                 const caveA = this.noise.noise3D(wx * 0.038, y * 0.048, wz * 0.038);
                 const caveB = this.noise.noise3D(wx * 0.022 + 31, y * 0.03, wz * 0.022 - 19);
-                if (Math.abs(caveA) < caveThresh && Math.abs(caveB) < 0.48) {
+                if (Math.abs(caveA) < 0.075 && Math.abs(caveB) < 0.48) {
                   data[idx] = y <= 9 ? BLOCK.LAVA : BLOCK.AIR;
                   continue;
                 }
@@ -1921,7 +2009,7 @@
     }
 
     /*************************************************************************
-     * 6. MAILLAGE DE CHUNK OPTIMISÉ
+     * 6. MAILLAGE DE CHUNK OPTIMISÉ (FACE CULLING + VERTEX AO + BIOME TINT)
      *************************************************************************/
     const FACES = [
       { dir: [1, 0, 0], shade: 0.82, corners: [
@@ -1963,20 +2051,8 @@
     ];
 
     /*************************************************************************
-     * 7. MOTEUR PRINCIPAL VOXELPRIME
+     * 7. MOTEUR PRINCIPAL VOXELPRIME 26.12.02.50 WEB GL
      *************************************************************************/
-    const CREATIVE_DEFAULT_HOTBAR = [
-      { id: BLOCK.GRASS, count: 64 },
-      { id: BLOCK.COBBLESTONE, count: 64 },
-      { id: BLOCK.PLANKS, count: 64 },
-      { id: BLOCK.OAK_LOG, count: 64 },
-      { id: BLOCK.GLASS, count: 64 },
-      { id: BLOCK.GLOWSTONE, count: 64 },
-      { id: BLOCK.TNT, count: 32 },
-      { id: "DIAMOND_PICKAXE", count: 1 },
-      { id: "DIAMOND_SWORD", count: 1 }
-    ];
-
     const state = {
       running: false,
       paused: false,
@@ -2009,10 +2085,10 @@
         health: 20,
         maxHealth: 20,
         hunger: 20,
-        xpLevel: 0,
+        xpLevel: 7,
         score: 0,
         selectedSlot: 0,
-        hotbar: new Array(9).fill(null) // Vide par défaut à la création en Survie
+        hotbar: buildDefaultStarterHotbar()
       },
       chunks: new Map(),
       chunkQueue: [],
@@ -2475,77 +2551,43 @@
     }
 
     /*************************************************************************
-     * 11. CRÉATURES (MOBS) 3D ARTICULÉES & MODÈLES DISTANTS (entities_models.json)
+     * 11. CRÉATURES (MOBS) 3D ARTICULÉES & IA
      *************************************************************************/
-    const MOB_SPECS = {
-      cochon: { name: "Cochon", hostile: false, hp: 10, bodyCol: 0xe8a5a8, headCol: 0xf0b2b5, scale: 0.9, speed: 2.2 },
-      mouton: { name: "Mouton", hostile: false, hp: 8, bodyCol: 0xe6e4df, headCol: 0xc9b8a8, scale: 0.95, speed: 2.1 },
-      vache: { name: "Vache", hostile: false, hp: 10, bodyCol: 0x5c4230, headCol: 0x6e503b, scale: 1.05, speed: 2.0 },
-      poulet: { name: "Poulet", hostile: false, hp: 4, bodyCol: 0xf5f5f5, headCol: 0xeeeeee, scale: 0.6, speed: 2.5 },
-      zombie: { name: "Zombie", hostile: true, hp: 20, bodyCol: 0x3b6e8c, headCol: 0x548249, scale: 1.0, speed: 2.9 },
-      squelette: { name: "Squelette", hostile: true, hp: 20, bodyCol: 0xcbcbcb, headCol: 0xdcdcdc, scale: 1.0, speed: 3.0 },
-      creeper: { name: "Creeper", hostile: true, hp: 20, bodyCol: 0x4ca344, headCol: 0x56b34d, scale: 1.0, speed: 2.8 },
-      araignee: { name: "Araignée", hostile: true, hp: 16, bodyCol: 0x363138, headCol: 0x453d47, scale: 0.85, speed: 3.6 },
-      golem: { name: "Golem de fer", hostile: false, hp: 50, bodyCol: 0xc4bfb6, headCol: 0xd1ccc2, scale: 1.45, speed: 1.8 },
-      slime: { name: "Slime", hostile: true, hp: 12, bodyCol: 0x66b856, headCol: 0x76cc66, scale: 0.9, speed: 2.4 },
-      ethere: { name: "Créature Éthérée", hostile: false, hp: 24, bodyCol: 0x68c4c2, headCol: 0x9ce6e4, scale: 1.1, speed: 2.7 }
-    };
-
     function spawnMob(typeKey, x, y, z) {
       const spec = MOB_SPECS[typeKey] || MOB_SPECS.cochon;
       const group = new THREE.Group();
       const s = spec.scale;
+
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65 * s, 0.75 * s, 0.45 * s),
+        new THREE.MeshBasicMaterial({ color: spec.bodyCol })
+      );
+      body.position.y = 0.75 * s;
+      group.add(body);
+
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5 * s, 0.5 * s, 0.5 * s),
+        new THREE.MeshBasicMaterial({ color: spec.headCol })
+      );
+      head.position.y = 1.35 * s;
+      group.add(head);
+
+      const eyeMat = new THREE.MeshBasicMaterial({ color: spec.hostile ? 0x1a1a1a : 0x222222 });
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08 * s, 0.08 * s, 0.05 * s), eyeMat);
+      eyeL.position.set(-0.12 * s, 1.38 * s, 0.25 * s);
+      const eyeR = eyeL.clone();
+      eyeR.position.x = 0.12 * s;
+      group.add(eyeL, eyeR);
+
+      const legGeo = new THREE.BoxGeometry(0.2 * s, 0.45 * s, 0.2 * s);
+      const legMat = new THREE.MeshBasicMaterial({ color: spec.bodyCol });
       const legs = [];
-
-      // Support des modèles 3D personnalisés chargés depuis entities_models.json
-      if (spec.modelDef && Array.isArray(spec.modelDef.parts)) {
-        for (const part of spec.modelDef.parts) {
-          const geo = new THREE.BoxGeometry(
-            (part.size?.[0] || 0.5) * s,
-            (part.size?.[1] || 0.5) * s,
-            (part.size?.[2] || 0.5) * s
-          );
-          const col = typeof part.color === "string" ? parseInt(part.color.replace("#", "0x"), 16) : (part.color || spec.bodyCol);
-          const meshPart = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col }));
-          meshPart.position.set(
-            (part.pos?.[0] || 0) * s,
-            (part.pos?.[1] || 0.5) * s,
-            (part.pos?.[2] || 0) * s
-          );
-          group.add(meshPart);
-          if (part.isLeg) legs.push(meshPart);
-        }
-      } else {
-        const body = new THREE.Mesh(
-          new THREE.BoxGeometry(0.65 * s, 0.75 * s, 0.45 * s),
-          new THREE.MeshBasicMaterial({ color: spec.bodyCol })
-        );
-        body.position.y = 0.75 * s;
-        group.add(body);
-
-        const head = new THREE.Mesh(
-          new THREE.BoxGeometry(0.5 * s, 0.5 * s, 0.5 * s),
-          new THREE.MeshBasicMaterial({ color: spec.headCol })
-        );
-        head.position.y = 1.35 * s;
-        group.add(head);
-
-        const eyeMat = new THREE.MeshBasicMaterial({ color: spec.hostile ? 0x1a1a1a : 0x222222 });
-        const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08 * s, 0.08 * s, 0.05 * s), eyeMat);
-        eyeL.position.set(-0.12 * s, 1.38 * s, 0.25 * s);
-        const eyeR = eyeL.clone();
-        eyeR.position.x = 0.12 * s;
-        group.add(eyeL, eyeR);
-
-        const legGeo = new THREE.BoxGeometry(0.2 * s, 0.45 * s, 0.2 * s);
-        const legMat = new THREE.MeshBasicMaterial({ color: spec.bodyCol });
-        const legCoords = [[-0.18, 0.14], [0.18, 0.14], [-0.18, -0.14], [0.18, -0.14]];
-        for (const [lx, lz] of legCoords) {
-          const leg = new THREE.Mesh(legGeo, legMat);
-          leg.position.set(lx * s, 0.22 * s, lz * s);
-          group.add(leg);
-          legs.push(leg);
-        }
+      const legCoords = [[-0.18, 0.14], [0.18, 0.14], [-0.18, -0.14], [0.18, -0.14]];
+      for (const [lx, lz] of legCoords) {
+        const leg = new THREE.Mesh(legGeo, legMat);
+        leg.position.set(lx * s, 0.22 * s, lz * s);
+        group.add(leg);
+        legs.push(leg);
       }
 
       group.position.set(x, y, z);
@@ -2608,13 +2650,11 @@
             m.yaw += Math.PI * 0.6;
           }
 
-          if (m.legs.length >= 4) {
-            const swing = Math.sin(performance.now() * 0.01) * 0.55;
-            m.legs[0].rotation.x = swing;
-            m.legs[3].rotation.x = swing;
-            m.legs[1].rotation.x = -swing;
-            m.legs[2].rotation.x = -swing;
-          }
+          const swing = Math.sin(performance.now() * 0.01) * 0.55;
+          m.legs[0].rotation.x = swing;
+          m.legs[3].rotation.x = swing;
+          m.legs[1].rotation.x = -swing;
+          m.legs[2].rotation.x = -swing;
         }
 
         m.velY -= GRAVITY * dt;
@@ -2974,7 +3014,6 @@
         if (state.player.hotbar[i] && state.player.hotbar[i].id === id && state.player.hotbar[i].count < 64) {
           state.player.hotbar[i].count = Math.min(64, state.player.hotbar[i].count + count);
           renderHotbar();
-          if (state.inventoryOpen) renderPersonalHotbarInInventory();
           return;
         }
       }
@@ -2982,7 +3021,6 @@
         if (!state.player.hotbar[i]) {
           state.player.hotbar[i] = { id, count };
           renderHotbar();
-          if (state.inventoryOpen) renderPersonalHotbarInInventory();
           return;
         }
       }
@@ -3031,46 +3069,14 @@
     }
 
     /*************************************************************************
-     * 14. INTERFACES HUD, TEXTURES D'ITEMS DISTANTES, HOTBAR & INVENTAIRE
+     * 14. INTERFACES HUD, ICONES DE BLOCS, HOTBAR, INVENTAIRE & F3
      *************************************************************************/
-    function renderPixelArtMatrix(matrix, defaultColor = "#ffffff") {
-      if (typeof matrix === "string" && (matrix.startsWith("data:image") || matrix.startsWith("http"))) {
-        return `<img src="${matrix}" style="width:78%; height:78%; object-fit:contain; image-rendering:pixelated;" />`;
-      }
-      if (Array.isArray(matrix)) {
-        const size = matrix.length;
-        let cells = "";
-        for (let r = 0; r < size; r++) {
-          const row = matrix[r];
-          for (let c = 0; c < row.length; c++) {
-            const val = row[c];
-            const col = (!val || val === "." || val === "0" || val === 0) ? "transparent" : (val === 1 || val === "#" ? defaultColor : val);
-            cells += `<div style="background:${col};"></div>`;
-          }
-        }
-        return `<div style="width:74%; height:74%; display:grid; grid-template-columns:repeat(${size},1fr); grid-template-rows:repeat(${size},1fr);">${cells}</div>`;
-      }
-      return null;
-    }
-
     function createItemIconHTML(id) {
-      // Vérifie d'abord si items_texture.json fournit une texture pixel art dédiée
-      const remoteTex = REMOTE_DATA.itemsTextures?.[id] || REMOTE_DATA.itemsTextures?.[String(id)];
-      if (remoteTex) {
-        const rendered = renderPixelArtMatrix(remoteTex, SPECIAL_ITEMS[id]?.color || "#ffffff");
-        if (rendered) return rendered;
-      }
-
       if (SPECIAL_ITEMS[id]) {
         const sp = SPECIAL_ITEMS[id];
-        if (sp.textureData) {
-          const rendered = renderPixelArtMatrix(sp.textureData, sp.color);
-          if (rendered) return rendered;
-        }
         const symbol = sp.type === "tool" ? "&#9935;" : (sp.type === "weapon" ? "&#9876;" : (sp.type === "food" ? "&#127822;" : (sp.type === "wand" ? "&#10024;" : "&#129370;")));
         return `<span style="font-size:18px; color:${sp.color}; text-shadow:1px 1px 0 #000;">${symbol}</span>`;
       }
-
       const def = BLOCK_DEFS[id];
       if (!def) return "";
       const texIdx = def.tex[1];
@@ -3104,8 +3110,6 @@
         lbl.style.opacity = "1";
         clearTimeout(lbl._t);
         lbl._t = setTimeout(() => { lbl.style.opacity = "0"; }, 1800);
-      } else {
-        lbl.style.opacity = "0";
       }
     }
 
@@ -3134,6 +3138,13 @@
       }
     }
 
+    function refillStarterKit() {
+      state.player.hotbar = buildDefaultStarterHotbar();
+      renderHotbar();
+      sound.playPop();
+      if (state.running) addChatMessage("Kit de départ équipé dans la hotbarre.", "#77ff77");
+    }
+
     const craftSlots = [null, null, null, null];
     let craftOutput = null;
 
@@ -3144,75 +3155,20 @@
 
       if (state.inventoryOpen) {
         document.exitPointerLock();
-        const isCreative = state.gamemode === "creative";
-        const catalogSection = document.getElementById("creative-catalog-section");
-        const titleEl = document.getElementById("inv-window-title");
-
-        // Bloque strictement l'accès au catalogue créatif en mode Survie / Aventure
-        catalogSection.style.display = isCreative ? "block" : "none";
-        titleEl.textContent = isCreative
-          ? "Catalogue Créatif & Fabrication"
-          : "Fabrication & Inventaire (Survie)";
-
-        renderPersonalHotbarInInventory();
-        if (isCreative) {
-          renderInventoryCatalog();
-        }
+        const modeLabel = state.gamemode === "survival" ? "Survie (Catalogue débloqué)" : state.gamemode;
+        document.getElementById("inv-title-label").textContent = `Catalogue & Inventaire — ${modeLabel}`;
+        renderInventoryCatalog();
         renderCraftGrid();
       } else {
-        // Restaure les ingrédients non consommés dans la hotbar en Survie
-        if (state.gamemode !== "creative") {
-          for (let i = 0; i < 4; i++) {
-            if (craftSlots[i]) {
-              giveItemToPlayer(craftSlots[i], 1);
-              craftSlots[i] = null;
-            }
-          }
-          craftOutput = null;
-        }
         requestPointerLockSafe();
       }
     }
 
-    function renderPersonalHotbarInInventory() {
-      const grid = document.getElementById("personal-hotbar-grid");
-      grid.innerHTML = "";
-      for (let i = 0; i < 9; i++) {
-        const slot = state.player.hotbar[i];
-        const cell = document.createElement("div");
-        cell.className = "mc-inv-slot" + (i === state.player.selectedSlot ? " active-slot" : "");
-        if (slot) {
-          const name = BLOCK_DEFS[slot.id]?.name || SPECIAL_ITEMS[slot.id]?.name || slot.id;
-          cell.title = `${name} (${slot.count}) - Cliquer pour ajouter au craft`;
-          cell.innerHTML = createItemIconHTML(slot.id) + (slot.count > 1 ? `<span class="slot-count">${slot.count}</span>` : "");
-          cell.onclick = () => {
-            const emptyIdx = craftSlots.findIndex(v => v === null);
-            if (emptyIdx !== -1) {
-              craftSlots[emptyIdx] = slot.id;
-              if (state.gamemode !== "creative") {
-                slot.count--;
-                if (slot.count <= 0) state.player.hotbar[i] = null;
-              }
-              evaluateCraft();
-              renderCraftGrid();
-              renderPersonalHotbarInInventory();
-              renderHotbar();
-              sound.playPop();
-            }
-          };
-        } else {
-          cell.title = "Emplacement vide";
-        }
-        grid.appendChild(cell);
-      }
-    }
-
     function renderInventoryCatalog() {
-      if (state.gamemode !== "creative") return;
       const grid = document.getElementById("catalog-grid");
       grid.innerHTML = "";
       const allIds = [
-        ...Object.values(BLOCK).filter(id => id !== BLOCK.AIR && id !== BLOCK.WATER && id !== BLOCK.LAVA && id !== BLOCK.BEDROCK),
+        ...Object.keys(BLOCK_DEFS).map(Number).filter(id => id !== BLOCK.AIR && id !== BLOCK.WATER && id !== BLOCK.LAVA && id !== BLOCK.BEDROCK),
         ...Object.keys(SPECIAL_ITEMS)
       ];
 
@@ -3222,10 +3178,10 @@
         cell.className = "mc-inv-slot";
         cell.title = name;
         cell.innerHTML = createItemIconHTML(id);
+        // Accessible en tout mode, y compris en Survie
         cell.onclick = () => {
           state.player.hotbar[state.player.selectedSlot] = { id, count: SPECIAL_ITEMS[id] ? 1 : 64 };
           renderHotbar();
-          renderPersonalHotbarInInventory();
           sound.playPop();
         };
         cell.oncontextmenu = (e) => {
@@ -3245,30 +3201,30 @@
       const filled = craftSlots.filter(Boolean);
       craftOutput = null;
 
-      // Vérifie d'abord les recettes chargées depuis crafts.json
-      if (REMOTE_DATA.crafts.length > 0 && filled.length > 0) {
-        for (const recipe of REMOTE_DATA.crafts) {
-          const req = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
-          if (req.length === filled.length) {
-            const sortedReq = [...req].map(String).sort();
-            const sortedFilled = [...filled].map(String).sort();
-            if (sortedReq.every((val, idx) => val === sortedFilled[idx])) {
-              const outId = isNaN(Number(recipe.result)) ? recipe.result : Number(recipe.result);
-              craftOutput = { id: outId, count: recipe.count || 1 };
-              return;
-            }
+      // Vérification d'abord dans crafts.json si chargé
+      const remoteCrafts = remotePropsState.crafts;
+      if (remoteCrafts) {
+        const list = Array.isArray(remoteCrafts) ? remoteCrafts : (Array.isArray(remoteCrafts.recipes) ? remoteCrafts.recipes : []);
+        for (const r of list) {
+          if (!r || !Array.isArray(r.ingredients) || !r.result) continue;
+          const reqIds = r.ingredients.map(resolveItemOrBlockId).filter(v => v !== null);
+          const outId = resolveItemOrBlockId(r.result.id ?? r.result);
+          if (!outId || reqIds.length === 0) continue;
+          const matchesAll = reqIds.every(req => filled.includes(req)) && filled.length >= reqIds.length;
+          if (matchesAll) {
+            craftOutput = { id: outId, count: Math.min(64, Number(r.result.count || r.count || 1)) };
+            return;
           }
         }
       }
 
-      // Recettes de base intégrées
       if (filled.length === 1 && (filled[0] === BLOCK.OAK_LOG || filled[0] === BLOCK.BIRCH_LOG || filled[0] === BLOCK.SPRUCE_LOG)) {
         craftOutput = { id: BLOCK.PLANKS, count: 4 };
       } else if (filled.length === 4 && filled.every(x => x === BLOCK.PLANKS)) {
         craftOutput = { id: BLOCK.CRAFTING_TABLE, count: 1 };
       } else if (filled.length === 2 && filled.includes(BLOCK.COAL_ORE) && filled.includes(BLOCK.PLANKS)) {
         craftOutput = { id: BLOCK.GLOWSTONE, count: 2 };
-      } else if (filled.length === 4 && filled.includes(BLOCK.SAND) && filled.includes(BLOCK.DIRT)) {
+      } else if (filled.length >= 2 && filled.includes(BLOCK.SAND) && filled.includes(BLOCK.DIRT)) {
         craftOutput = { id: BLOCK.TNT, count: 1 };
       }
     }
@@ -3284,22 +3240,10 @@
         if (craftSlots[i]) slot.innerHTML = createItemIconHTML(craftSlots[i]);
         slot.onclick = () => {
           if (craftSlots[i]) {
-            if (state.gamemode !== "creative") {
-              giveItemToPlayer(craftSlots[i], 1);
-            }
             craftSlots[i] = null;
           } else {
-            const heldIdx = state.player.selectedSlot;
-            const held = state.player.hotbar[heldIdx];
-            if (held) {
-              craftSlots[i] = held.id;
-              if (state.gamemode !== "creative") {
-                held.count--;
-                if (held.count <= 0) state.player.hotbar[heldIdx] = null;
-                renderHotbar();
-                renderPersonalHotbarInInventory();
-              }
-            }
+            const held = state.player.hotbar[state.player.selectedSlot];
+            if (held) craftSlots[i] = held.id;
           }
           evaluateCraft();
           renderCraftGrid();
@@ -3315,7 +3259,6 @@
         for (let i = 0; i < 4; i++) craftSlots[i] = null;
         craftOutput = null;
         renderCraftGrid();
-        renderPersonalHotbarInInventory();
         sound.playPop();
       };
     }
@@ -3342,27 +3285,26 @@
         <div><span class="f3-line">XYZ: ${p.x.toFixed(2)} / ${p.y.toFixed(2)} / ${p.z.toFixed(2)}</span></div>
         <div><span class="f3-line">Bloc: ${wx} ${wy} ${wz} | Chunk: ${cx} ${cz}</span></div>
         <div><span class="f3-line">Biome: ${biome.name} (${biome.id})</span></div>
-        <div><span class="f3-line">Seed: ${state.seed} | Mode: ${state.gamemode}</span></div>
+        <div><span class="f3-line">Seed: ${state.seed} | Mode: ${state.gamemode} | Props: ${remotePropsState.loadedCount}/${remotePropsState.totalCount}</span></div>
       `;
 
-      const okFiles = Object.entries(REMOTE_DATA.filesStatus).filter(([, st]) => st === "OK").map(([k]) => k).join(", ") || "Local";
       document.getElementById("f3-right").innerHTML = `
         <div><span class="f3-line">WebGL BufferGeometry + Vertex AO</span></div>
         <div><span class="f3-line">Créatures actives: ${state.mobs.length}</span></div>
         <div><span class="f3-line">Heure: ${Math.floor(state.timeOfDay)} / 24000</span></div>
-        <div><span class="f3-line">Props distantes: ${okFiles}</span></div>
+        <div><span class="f3-line">Packs CSS: ${state.packs.filter(x => x.active).length} | Mods HTML: ${state.mods.filter(x => x.active).length}</span></div>
       `;
     }
 
     /*************************************************************************
-     * 15. CONSOLE DE COMMANDES & CHAT
+     * 15. CONSOLE DE COMMANDES & CHAT (INCLUANT admin_command.json)
      *************************************************************************/
     const COMMAND_LIST = [
       "/gamemode survival", "/gamemode creative", "/gamemode adventure", "/gamemode spectator",
       "/tp ", "/time set day", "/time set noon", "/time set sunset", "/time set night", "/time set midnight",
       "/summon cochon", "/summon mouton", "/summon vache", "/summon poulet", "/summon zombie",
       "/summon squelette", "/summon creeper", "/summon araignee", "/summon golem", "/summon slime", "/summon ethere",
-      "/give ", "/biome ", "/structure", "/ocean", "/montagne", "/grotte", "/seed", "/heal", "/clear", "/help"
+      "/give ", "/biome ", "/structure", "/ocean", "/montagne", "/grotte", "/seed", "/heal", "/clear", "/syncprops", "/help"
     ];
 
     function addChatMessage(text, color = "#ffffff") {
@@ -3405,7 +3347,7 @@
         ac.style.display = "none";
         return;
       }
-      const matches = COMMAND_LIST.filter(c => c.startsWith(val)).slice(0, 5);
+      const matches = COMMAND_LIST.filter(c => c.startsWith(val)).slice(0, 6);
       if (matches.length > 0) {
         ac.style.display = "block";
         ac.textContent = "Suggestions : " + matches.join("  |  ");
@@ -3471,7 +3413,11 @@
 
       switch (cmd) {
         case "/help":
-          addChatMessage("Commandes : /gamemode, /tp, /time set, /summon, /give, /biome, /structure, /ocean, /montagne, /grotte, /seed, /heal, /clear", "#ffff77");
+          addChatMessage(`Commandes : /gamemode, /tp, /time set, /summon, /give, /biome, /structure, /ocean, /montagne, /grotte, /seed, /heal, /clear, /syncprops (${remotePropsState.adminCommands.length} admin)`, "#ffff77");
+          break;
+
+        case "/syncprops":
+          syncRemoteProperties(true);
           break;
 
         case "/gamemode": {
@@ -3613,15 +3559,31 @@
           addChatMessage("Inventaire vidé.", "#ffff77");
           break;
 
-        default:
-          addChatMessage(`Commande inconnue : ${cmd}. Tapez /help`, "#ff7777");
+        default: {
+          const adminMatch = remotePropsState.adminCommands.find(c => c.name === cmd);
+          if (adminMatch) {
+            if (adminMatch.action === "heal") {
+              state.player.health = 20;
+              state.player.hunger = 20;
+              updateStatusBarsUI();
+            } else if (adminMatch.action === "fly") {
+              state.player.flying = !state.player.flying;
+            } else if (adminMatch.action === "xp") {
+              state.player.xpLevel += Number(adminMatch.value || parts[1] || 5);
+              document.getElementById("xp-level").textContent = state.player.xpLevel;
+            }
+            addChatMessage(`[Admin ${cmd}] Exécutée : ${adminMatch.desc}`, "#88e5ff");
+          } else {
+            addChatMessage(`Commande inconnue : ${cmd}. Tapez /help`, "#ff7777");
+          }
+        }
       }
     }
 
     /*************************************************************************
      * 16. GESTION DES MONDES SAUVEGARDÉS (LOCALSTORAGE)
      *************************************************************************/
-    const STORAGE_KEY_WORLDS = "voxelprime_worlds_v2";
+    const STORAGE_KEY_WORLDS = "voxelprime_26120250_worlds_v1";
     let selectedWorldId = null;
     let newWorldModeIdx = 0;
     let newWorldTypeIdx = 0;
@@ -3698,11 +3660,7 @@
       closeSubScreens();
       document.getElementById("create-world-screen").classList.add("active");
       document.getElementById("new-world-name").value = "Monde " + (loadSavedWorlds().length + 1);
-      const remoteSeeds = REMOTE_DATA.generationConfig.defaultSeeds;
       document.getElementById("new-world-seed").value = "";
-      if (remoteSeeds && remoteSeeds.length > 0) {
-        document.getElementById("new-world-seed").placeholder = `Ex: ${remoteSeeds[0]} (depuis generation_map.jsp)`;
-      }
     }
 
     function cycleNewWorldMode() {
@@ -3715,25 +3673,12 @@
       document.getElementById("btn-cycle-worldtype").textContent = "Type : " + WORLD_TYPES[newWorldTypeIdx].label;
     }
 
-    function getRandomSeed() {
-      const remoteSeeds = REMOTE_DATA.generationConfig.defaultSeeds;
-      if (remoteSeeds && remoteSeeds.length > 0 && Math.random() < 0.5) {
-        return String(remoteSeeds[Math.floor(Math.random() * remoteSeeds.length)]);
-      }
-      return String(Math.floor(Math.random() * 900000000) + 100000);
-    }
-
     function confirmCreateWorld() {
       const name = document.getElementById("new-world-name").value.trim() || "Nouveau Monde";
       const seedInput = document.getElementById("new-world-seed").value.trim();
-      const seed = seedInput || getRandomSeed();
+      const seed = seedInput || String(Math.floor(Math.random() * 900000000) + 100000);
       const gamemode = WORLD_MODES[newWorldModeIdx].id;
       const worldType = WORLD_TYPES[newWorldTypeIdx].id;
-
-      // Inventaire personnel vide en Survie à la création, rempli uniquement en Créatif
-      const initialHotbar = gamemode === "creative"
-        ? CREATIVE_DEFAULT_HOTBAR.map(item => ({ ...item }))
-        : new Array(9).fill(null);
 
       const worldObj = {
         id: "w_" + Date.now(),
@@ -3746,7 +3691,7 @@
         timeOfDay: 6000,
         health: 20,
         hunger: 20,
-        hotbar: initialHotbar,
+        hotbar: buildDefaultStarterHotbar(),
         mods: []
       };
 
@@ -3770,7 +3715,7 @@
     }
 
     function quickPlayInstant() {
-      const seed = getRandomSeed();
+      const seed = String(Math.floor(Math.random() * 900000000) + 100000);
       const worldObj = {
         id: "w_" + Date.now(),
         name: "Aventure Rapide",
@@ -3782,7 +3727,7 @@
         timeOfDay: 6000,
         health: 20,
         hunger: 20,
-        hotbar: new Array(9).fill(null), // Inventaire vide en Survie
+        hotbar: buildDefaultStarterHotbar(),
         mods: []
       };
       const list = loadSavedWorlds();
@@ -3832,17 +3777,10 @@
       state.player.health = worldObj.health ?? 20;
       state.player.hunger = worldObj.hunger ?? 20;
       state.player.flying = (state.gamemode === "creative" || state.gamemode === "spectator");
+      state.player.hotbar = normalizeHotbar(worldObj.hotbar);
 
       if (Array.isArray(worldObj.deltas)) {
         for (const [k, v] of worldObj.deltas) state.modifiedBlocks.set(k, v);
-      }
-
-      if (Array.isArray(worldObj.hotbar) && worldObj.hotbar.length === 9) {
-        state.player.hotbar = worldObj.hotbar;
-      } else {
-        state.player.hotbar = state.gamemode === "creative"
-          ? CREATIVE_DEFAULT_HOTBAR.map(item => ({ ...item }))
-          : new Array(9).fill(null);
       }
 
       worldGen = new WorldGenerator(state.seed, state.worldType);
@@ -3860,7 +3798,7 @@
 
       pregenerateArea(state.player.pos.x, state.player.pos.z, 3);
 
-      const mobTypes = Object.keys(MOB_SPECS).filter(k => !MOB_SPECS[k].hostile);
+      const mobTypes = ["cochon", "mouton", "vache", "poulet"];
       for (let i = 0; i < 6; i++) {
         const mx = state.player.pos.x + (Math.random() - 0.5) * 32;
         const mz = state.player.pos.z + (Math.random() - 0.5) * 32;
@@ -3968,8 +3906,9 @@
       chat: (msg, color) => addChatMessage(msg, color),
       give: (id, count) => giveItemToPlayer(id, count),
       execute: (cmd) => executeCommand(cmd),
-      BLOCKS: BLOCK,
-      REMOTE_DATA
+      syncRemote: () => syncRemoteProperties(true),
+      remoteProps: remotePropsState,
+      BLOCKS: BLOCK
     };
 
     function openPacksModsScreen() {
@@ -4108,7 +4047,7 @@
       if (!locked && state.running && !state.paused && !state.inventoryOpen && !state.chatOpen && state.player.health > 0) {
         state.paused = true;
         document.getElementById("pause-menu").classList.add("active");
-      }F
+      }
     });
 
     window.addEventListener("keydown", (e) => {
@@ -4187,10 +4126,10 @@
     }
 
     const SPLASHES = [
-      "VoxelPrime 26.12.02.50 WEB GL !",
       "300 000 x 300 000 Blocs !",
       "Herbe dynamique par biome !",
-      "Connecté à GitHub Properties !",
+      "Compatible Packs .css & Mods .html !",
+      "Zéro crash, zéro écran noir !",
       "Ambient Occlusion par sommet !"
     ];
     document.getElementById("splash-text").textContent = SPLASHES[Math.floor(Math.random() * SPLASHES.length)];
@@ -4227,7 +4166,8 @@
     }
 
     window.onload = function () {
-      syncRemoteGameProperties();
+      updateRemoteBadgeUI();
+      syncRemoteProperties(false);
       animate();
     };
   </script>
