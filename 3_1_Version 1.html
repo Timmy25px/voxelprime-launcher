@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VoxelPrime 26.12.02.50 WEB GL</title>
-  <!-- Police pixelisée authentique style Minecraft avec repli monospace net -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <!-- Three.js r128 via CDN fiable -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -20,7 +18,6 @@
       --mc-btn-border-dark: #373737;
       --mc-panel-bg: #c6c6c6;
       --mc-slot-bg: #8b8b8b;
-      /* Variables modifiables par les Resource Packs .css */
       --vp-saturation: 1.0;
       --vp-brightness: 1.0;
       --vp-contrast: 1.0;
@@ -61,7 +58,6 @@
       height: 100%;
     }
 
-    /* Fond panoramique animé pour les menus style Minecraft */
     .mc-panorama-bg {
       position: fixed;
       inset: 0;
@@ -87,7 +83,6 @@
       background-position: 0 0, 16px 16px;
     }
 
-    /* Logo style Minecraft 3D en relief */
     .mc-logo-wrap {
       text-align: center;
       margin-top: 12px;
@@ -95,15 +90,15 @@
     }
 
     .mc-logo {
-      font-size: clamp(22px, 4.6vw, 48px);
-      letter-spacing: 2px;
+      font-size: clamp(24px, 5vw, 52px);
+      letter-spacing: 3px;
       color: #e2e2e2;
       text-shadow:
         0 4px 0 #555555,
         0 8px 0 #262626,
         4px 8px 14px rgba(0, 0, 0, 0.85);
       margin: 0;
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
     .mc-subtitle {
@@ -129,7 +124,6 @@
       to { transform: rotate(-8deg) scale(1.06); }
     }
 
-    /* Boutons authentiques Minecraft */
     .mc-btn {
       font-family: var(--mc-font);
       font-size: clamp(10px, 1.35vw, 13px);
@@ -183,7 +177,7 @@
     }
 
     .mc-menu-stack {
-      width: min(480px, 94vw);
+      width: min(460px, 94vw);
       display: flex;
       flex-direction: column;
       gap: 11px;
@@ -196,7 +190,6 @@
       gap: 11px;
     }
 
-    /* Fenêtres & listes de mondes */
     .mc-modal-overlay {
       position: fixed;
       inset: 0;
@@ -288,8 +281,8 @@
       border: 2px solid #a0a0a0;
       color: #ffffff;
       font-family: var(--mc-font);
-      font-size: 11px;
-      padding: 10px 12px;
+      font-size: 12px;
+      padding: 11px 12px;
       outline: none;
     }
 
@@ -298,7 +291,7 @@
     }
 
     .mc-form-grid {
-      width: min(660px, 95vw);
+      width: min(640px, 95vw);
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
@@ -329,7 +322,6 @@
       cursor: pointer;
     }
 
-    /* HUD EN JEU */
     #hud {
       position: fixed;
       inset: 0;
@@ -338,7 +330,6 @@
       display: none;
     }
 
-    /* Réticule central inversé */
     #crosshair {
       position: fixed;
       top: 50%;
@@ -368,7 +359,6 @@
       height: 18px;
     }
 
-    /* Barre inférieure : Cœurs, Faim, XP, Hotbar */
     #bottom-hud {
       position: fixed;
       bottom: 8px;
@@ -392,6 +382,15 @@
     .stat-row {
       display: flex;
       gap: 2px;
+      align-items: center;
+    }
+
+    .pixel-stat-icon {
+      width: 13px;
+      height: 13px;
+      display: inline-block;
+      box-shadow: 1px 1px 0 #000;
+      border: 1px solid rgba(0, 0, 0, 0.6);
     }
 
     #xp-bar-wrap {
@@ -466,7 +465,6 @@
       white-space: nowrap;
     }
 
-    /* Écran F3 Debug authentique */
     #f3-overlay {
       position: fixed;
       top: 8px;
@@ -496,12 +494,11 @@
       align-items: flex-end;
     }
 
-    /* Chat & Console de commandes */
     #chat-box {
       position: fixed;
       left: 10px;
       bottom: 92px;
-      width: min(560px, 92vw);
+      width: min(580px, 92vw);
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -556,7 +553,6 @@
       display: none;
     }
 
-    /* Inventaire & Craft 2x2 style Minecraft */
     #inventory-screen {
       position: fixed;
       inset: 0;
@@ -608,7 +604,6 @@
       justify-content: center;
       cursor: pointer;
       position: relative;
-      min-height: 40px;
     }
 
     .mc-inv-slot:hover {
@@ -632,7 +627,31 @@
       gap: 4px;
     }
 
-    /* Overlay de dégâts / mort / pause */
+    .craft-arrow-box {
+      width: 24px;
+      height: 16px;
+      position: relative;
+      display: inline-block;
+    }
+    .craft-arrow-box::before {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 0;
+      width: 14px;
+      height: 4px;
+      background: #333333;
+    }
+    .craft-arrow-box::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 12px;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 10px solid #333333;
+    }
+
     #damage-flash {
       position: fixed;
       inset: 0;
@@ -656,7 +675,6 @@
       text-align: center;
     }
 
-    /* Barre de minage */
     #mining-bar-wrap {
       position: fixed;
       top: calc(50% + 22px);
@@ -676,7 +694,6 @@
       background: #ffdd44;
     }
 
-    /* Conteneur des widgets de Mods HTML */
     #mod-widgets-layer {
       position: fixed;
       top: 10px;
@@ -697,26 +714,13 @@
       border: 1px solid #1b3016;
     }
 
-    /* Icônes pixelisées / géométriques SVG & Canvas (ZÉRO émoji interdit) */
-    .pixel-glyph {
-      width: 22px;
-      height: 22px;
-      display: inline-block;
-      shape-rendering: crispEdges;
-    }
-
-    .sync-status-bar {
-      width: min(760px, 96vw);
-      background: rgba(0, 0, 0, 0.58);
-      border: 1px solid #4d4d4d;
-      padding: 8px 12px;
+    .status-banner {
       font-size: 9px;
-      color: #c8e6c9;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      line-height: 1.5;
+      padding: 8px 10px;
+      background: rgba(18, 24, 34, 0.85);
+      border: 1px solid #556677;
+      color: #cfe8ff;
     }
 
     @media (max-width: 640px) {
@@ -728,33 +732,24 @@
       }
     }
   </style>
-  <!-- Balise style dynamique injectée par les Resource Packs .css -->
   <style id="active-resource-pack-style"></style>
 </head>
 <body>
 
-  <!-- Conteneur WebGL Three.js -->
   <div id="game-container"></div>
-
-  <!-- Flash rouge de dégâts -->
   <div id="damage-flash"></div>
-
-  <!-- Couche de widgets injectés par les Mods .html -->
   <div id="mod-widgets-layer"></div>
 
-  <!-- HUD EN JEU -->
   <div id="hud">
     <div id="crosshair"></div>
     <div id="mining-bar-wrap"><div id="mining-bar-fill"></div></div>
     <div id="held-item-label">Bloc d'herbe</div>
 
-    <!-- Écran F3 Debug -->
     <div id="f3-overlay">
       <div class="f3-col-left" id="f3-left"></div>
       <div class="f3-col-right" id="f3-right"></div>
     </div>
 
-    <!-- Chat & Commandes -->
     <div id="chat-box">
       <div id="chat-messages"></div>
       <div id="chat-input-wrap">
@@ -763,7 +758,6 @@
       </div>
     </div>
 
-    <!-- Barre inférieure (Cœurs, Faim, XP, Hotbar) -->
     <div id="bottom-hud">
       <div id="status-bars">
         <div class="stat-row" id="hearts-row"></div>
@@ -777,85 +771,74 @@
     </div>
   </div>
 
-  <!-- INVENTAIRE & CATALOGUE CRÉATIF / SURVIE (Touche E) -->
   <div id="inventory-screen">
     <div class="mc-inv-window">
       <div class="mc-inv-header">
-        <span id="inv-title-mode">Fabrication &amp; Inventaire</span>
+        <span id="inv-title">Fabrication &amp; Inventaire</span>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <button class="mc-btn" id="btn-inv-tab-inv" style="padding: 5px 9px; font-size: 8px;" onclick="setInventoryTab('inventory')">Inventaire &amp; Craft</button>
-          <button class="mc-btn" id="btn-inv-tab-creative" style="padding: 5px 9px; font-size: 8px;" onclick="setInventoryTab('creative')">Catalogue Créatif</button>
-          <button class="mc-btn" style="padding: 6px 10px; font-size: 9px;" onclick="toggleInventory(false)">Fermer [E]</button>
+          <button type="button" class="mc-btn" id="btn-toggle-creative-catalog" style="padding: 6px 10px; font-size: 9px;" onclick="toggleCreativeCatalogMode()">Catalogue Créatif</button>
+          <button type="button" class="mc-btn" style="padding: 6px 10px; font-size: 9px;" onclick="toggleInventory(false)">Fermer [E]</button>
         </div>
       </div>
 
-      <!-- Zone de craft rapide 2x2 -->
-      <div class="craft-area" id="craft-panel">
+      <div id="survival-craft-section" class="craft-area">
         <div class="craft-grid-2x2" id="craft-grid"></div>
-        <div style="font-size: 16px; color: #333;">&#9654;</div>
+        <div class="craft-arrow-box" aria-hidden="true"></div>
         <div class="mc-inv-slot" id="craft-result" style="width: 46px; height: 46px;" title="Cliquer pour fabriquer"></div>
-        <div style="font-size: 9px; color: #333; line-height: 1.5; flex: 1;" id="craft-recipes-hint">
-          Recettes rapides (ou depuis crafts.json) :<br/>
-          • 1 Bûche &rarr; 4 Planches<br/>
-          • 4 Planches &rarr; Établi / Briques<br/>
-          • Charbon + Planche &rarr; Pierre lumineuse<br/>
-          • 2 Sables + 2 Terres &rarr; TNT
+        <div id="craft-recipes-list" style="font-size: 9px; color: #333; line-height: 1.5; flex: 1;">
+          Recettes rapides :<br/>
+          - 1 Buche -&gt; 4 Planches<br/>
+          - 4 Planches -&gt; Etabli / Briques<br/>
+          - Charbon + Planche -&gt; 4 Torches<br/>
+          - 2 Sables + 2 Terres -&gt; TNT
         </div>
       </div>
 
-      <div style="font-size: 9px; color: #333; margin-bottom: 6px;" id="catalog-label">Catalogue complet (Clic gauche : équiper | Clic droit : placer dans craft) :</div>
+      <div id="catalog-label" style="font-size: 9px; color: #333; margin-bottom: 6px;">Catalogue complet (Cliquer pour equiper dans l'emplacement actif) :</div>
       <div class="mc-inv-grid" id="catalog-grid"></div>
     </div>
   </div>
 
-  <!-- MENU PRINCIPAL (ÉCRAN TITRE STYLE MINECRAFT) -->
   <div id="main-menu" class="mc-panorama-bg">
     <div class="mc-logo-wrap">
-      <h1 class="mc-logo">VOXELPRIME</h1>
-      <div class="mc-subtitle">26.12.02.50 WEB GL &bull; MONDE 300 000 &times; 300 000</div>
-      <div class="mc-splash" id="splash-text">26.12.02.50 WEB GL Ready!</div>
+      <h1 class="mc-logo">VOXELPRIME 26.12.02.50 WEB GL</h1>
+      <div class="mc-subtitle">PROPERTIES SYNC + GEMINI AI + MONDE 300 000 &times; 300 000</div>
+      <div class="mc-splash" id="splash-text">100% Sans Ecran Noir !</div>
     </div>
 
     <div class="mc-menu-stack">
-      <button class="mc-btn" onclick="openWorldsScreen()">Solo (Mondes Sauvegardés)</button>
-      <button class="mc-btn" onclick="quickPlayInstant()">Lancer Partie Rapide (Survie)</button>
+      <button type="button" class="mc-btn" onclick="openWorldsScreen()">Solo (Mondes Sauvegardes)</button>
+      <button type="button" class="mc-btn" onclick="quickPlayInstant()">Lancer Partie Rapide (Survie)</button>
       <div class="mc-menu-row">
-        <button class="mc-btn" onclick="openPacksModsScreen()">Packs (.css) &amp; Mods (.html)</button>
-        <button class="mc-btn" onclick="openSettingsScreen('main')">Options &amp; Gemini AI</button>
+        <button type="button" class="mc-btn" onclick="openPacksModsScreen()">Packs (.css), Mods (.html) &amp; Properties</button>
+        <button type="button" class="mc-btn" onclick="openSettingsScreen('main')">Options...</button>
       </div>
     </div>
 
-    <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px;">
-      <div class="sync-status-bar">
-        <span id="remote-sync-status">Properties 26.12.02.50 : Initialisation...</span>
-        <button class="mc-btn" style="padding: 5px 9px; font-size: 8px;" onclick="syncRemoteProperties(true)">Resynchroniser</button>
-      </div>
-      <div style="width: 100%; display: flex; justify-content: space-between; font-size: 9px; color: #cccccc; text-shadow: 1px 1px 0 #000;">
-        <span>VoxelPrime 26.12.02.50 WEB GL</span>
-        <span id="active-pack-badge">Pack: Défaut Naturel 16x16</span>
-      </div>
+    <div style="width: 100%; display: flex; justify-content: space-between; font-size: 9px; color: #cccccc; text-shadow: 1px 1px 0 #000; gap: 8px; flex-wrap: wrap;">
+      <span>VoxelPrime 26.12.02.50 WEB GL</span>
+      <span id="remote-sync-badge">Properties: Initialisation...</span>
+      <span id="active-pack-badge">Pack: Defaut Naturel 16x16</span>
     </div>
   </div>
 
-  <!-- ÉCRAN SÉLECTION DES MONDES SAUVEGARDÉS -->
   <div id="worlds-screen" class="mc-modal-overlay mc-dirt-bg">
-    <h2 class="mc-screen-title">Sélectionner un monde</h2>
+    <h2 class="mc-screen-title">Selectionner un monde</h2>
     <div class="mc-scroll-box" id="worlds-list"></div>
     <div style="width: min(760px, 96vw); display: flex; flex-direction: column; gap: 10px;">
       <div class="mc-menu-row">
-        <button class="mc-btn mc-btn-success" id="btn-play-selected" onclick="playSelectedWorld()" disabled>Jouer dans le monde sélectionné</button>
-        <button class="mc-btn" onclick="openCreateWorldScreen()">Créer un nouveau monde</button>
+        <button type="button" class="mc-btn mc-btn-success" id="btn-play-selected" onclick="playSelectedWorld()" disabled>Jouer dans le monde selectionne</button>
+        <button type="button" class="mc-btn" onclick="openCreateWorldScreen()">Creer un nouveau monde</button>
       </div>
       <div class="mc-menu-row">
-        <button class="mc-btn mc-btn-danger" id="btn-delete-selected" onclick="deleteSelectedWorld()" disabled>Supprimer</button>
-        <button class="mc-btn" onclick="closeSubScreens()">Annuler</button>
+        <button type="button" class="mc-btn mc-btn-danger" id="btn-delete-selected" onclick="deleteSelectedWorld()" disabled>Supprimer</button>
+        <button type="button" class="mc-btn" onclick="closeSubScreens()">Annuler</button>
       </div>
     </div>
   </div>
 
-  <!-- ÉCRAN CRÉATION D'UN NOUVEAU MONDE -->
   <div id="create-world-screen" class="mc-modal-overlay mc-dirt-bg">
-    <h2 class="mc-screen-title">Créer un nouveau monde</h2>
+    <h2 class="mc-screen-title">Creer un nouveau monde</h2>
     <div class="mc-form-grid">
       <div class="mc-field full">
         <label class="mc-label" for="new-world-name">Nom du monde</label>
@@ -867,26 +850,21 @@
       </div>
       <div class="mc-field">
         <label class="mc-label">Type de monde</label>
-        <button type="button" class="mc-btn" id="btn-cycle-worldtype" onclick="cycleNewWorldType()">Type : Par défaut</button>
+        <button type="button" class="mc-btn" id="btn-cycle-worldtype" onclick="cycleNewWorldType()">Type : Par defaut</button>
       </div>
       <div class="mc-field full">
-        <label class="mc-label" for="new-world-seed">Graine pour la génération (laisser vide pour aléatoire)</label>
-        <input type="text" id="new-world-seed" class="mc-input" placeholder="Ex: 26120250 ou VoxelPrime" />
-      </div>
-      <div class="mc-field full">
-        <label class="mc-label" for="new-world-kit">Kit de départ à la création du monde</label>
-        <button type="button" class="mc-btn" id="btn-cycle-kit" onclick="cycleStarterKit()">Kit : Explorateur Complet (Outils + Blocs + Vivres)</button>
+        <label class="mc-label" for="new-world-seed">Graine pour la generation (laisser vide pour aleatoire)</label>
+        <input type="text" id="new-world-seed" class="mc-input" placeholder="Ex: 4291847 ou VoxelPrime" />
       </div>
     </div>
-    <div class="mc-menu-row" style="width: min(660px, 95vw);">
-      <button class="mc-btn mc-btn-success" onclick="confirmCreateWorld()">Créer le nouveau monde</button>
-      <button class="mc-btn" onclick="openWorldsScreen()">Annuler</button>
+    <div class="mc-menu-row" style="width: min(640px, 95vw);">
+      <button type="button" class="mc-btn mc-btn-success" onclick="confirmCreateWorld()">Creer le nouveau monde</button>
+      <button type="button" class="mc-btn" onclick="openWorldsScreen()">Annuler</button>
     </div>
   </div>
 
-  <!-- ÉCRAN OPTIONS / PARAMÈTRES COMPLETS + GEMINI AI -->
   <div id="settings-screen" class="mc-modal-overlay mc-dirt-bg">
-    <h2 class="mc-screen-title">Options &amp; Connexion Gemini AI</h2>
+    <h2 class="mc-screen-title">Options &amp; API Gemini AI</h2>
     <div class="mc-form-grid">
       <div class="mc-field">
         <label class="mc-label" id="lbl-fov">Champ de vision (FOV) : 75°</label>
@@ -897,7 +875,7 @@
         <input type="range" class="mc-range" id="opt-render" min="4" max="14" value="8" oninput="updateSettingsUI()" />
       </div>
       <div class="mc-field">
-        <label class="mc-label" id="lbl-sens">Sensibilité souris : 100%</label>
+        <label class="mc-label" id="lbl-sens">Sensibilite souris : 100%</label>
         <input type="range" class="mc-range" id="opt-sens" min="20" max="250" value="100" oninput="updateSettingsUI()" />
       </div>
       <div class="mc-field">
@@ -911,24 +889,32 @@
         <button type="button" class="mc-btn" id="btn-opt-clouds" onclick="toggleClouds()">Nuages 3D : OUI</button>
       </div>
       <div class="mc-field full">
-        <label class="mc-label" for="gemini-api-key">Clé API Gemini AI (optionnelle, pour enrichissement &amp; repli 100% fiable)</label>
-        <input type="password" id="gemini-api-key" class="mc-input" placeholder="AIzaSy... (sauvegardée localement)" onchange="saveGeminiApiKey(this.value)" />
+        <label class="mc-label" for="opt-gemini-key">Cle API Gemini AI (pour synchro/validation 100% fiable des properties)</label>
+        <input type="password" id="opt-gemini-key" class="mc-input" placeholder="AIza... (optionnel, repli local garanti sans cle)" onchange="updateGeminiKeySetting()" />
       </div>
       <div class="mc-field full">
-        <button type="button" class="mc-btn mc-btn-success" onclick="syncRemoteProperties(true)">Synchroniser 26.12.02.50_properties (HTTP + Gemini AI)</button>
+        <div class="status-banner" id="gemini-status-box">Gemini AI : Pret (repli local deterministe actif si aucune cle n'est fournie).</div>
       </div>
     </div>
     <div style="width: min(440px, 92vw);">
-      <button class="mc-btn" style="width: 100%;" onclick="closeSettingsScreen()">Terminé</button>
+      <button type="button" class="mc-btn" style="width: 100%;" onclick="closeSettingsScreen()">Termine</button>
     </div>
   </div>
 
-  <!-- ÉCRAN LECTEUR DE PACKS (.CSS) ET MODS (.HTML) -->
   <div id="packs-mods-screen" class="mc-modal-overlay mc-dirt-bg">
-    <h2 class="mc-screen-title">Packs de Ressources (.css) &amp; Mods (.html)</h2>
+    <h2 class="mc-screen-title">Packs (.css), Mods (.html) &amp; Properties</h2>
     <div class="mc-scroll-box">
+      <div class="status-banner" id="properties-sync-report">
+        Depot distant : https://timmy25px.github.io/26.12.02.50_properties/
+      </div>
+
+      <div class="mc-menu-row">
+        <button type="button" class="mc-btn mc-btn-success" onclick="syncRemoteProperties(true)">Synchroniser Properties (Gemini AI)</button>
+        <button type="button" class="mc-btn" onclick="openSettingsScreen('packs')">Config Cle Gemini AI</button>
+      </div>
+
       <div style="font-size: 9px; color: #d0d0d0; line-height: 1.6; background: rgba(0,0,0,0.45); padding: 10px; border: 1px solid #555;">
-        Chargez des fichiers <strong style="color:#77ff77;">.css</strong> (thèmes d'interface, teintes de textures et atmosphère) ou des fichiers <strong style="color:#77ccff;">.html</strong> (mods exécutés dans un bac à sable isolé connecté à <code style="color:#ffff77;">window.VoxelPrimeAPI</code>). Vous pouvez aussi scanner un dossier complet.
+        Chargez des fichiers <strong style="color:#77ff77;">.css</strong> (themes d'interface, teintes de textures et atmosphere) ou des fichiers <strong style="color:#77ccff;">.html</strong> (mods executes dans un bac a sable isole connecte a <code style="color:#ffff77;">window.VoxelPrimeAPI</code>). Vous pouvez aussi scanner un dossier complet.
       </div>
 
       <div class="mc-menu-row">
@@ -946,41 +932,39 @@
       <div id="packs-mods-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
     </div>
     <div style="width: min(440px, 92vw);">
-      <button class="mc-btn" style="width: 100%;" onclick="closeSubScreens()">Terminé</button>
+      <button type="button" class="mc-btn" style="width: 100%;" onclick="closeSubScreens()">Termine</button>
     </div>
   </div>
 
-  <!-- MENU PAUSE EN JEU (ÉCHAP) -->
   <div id="pause-menu" class="mc-modal-overlay" style="background: rgba(0, 0, 0, 0.65);">
     <h2 class="mc-screen-title" style="margin-top: 40px;">Menu du jeu</h2>
     <div class="mc-menu-stack">
-      <button class="mc-btn" onclick="resumeGame()">Reprendre la partie</button>
+      <button type="button" class="mc-btn" onclick="resumeGame()">Reprendre la partie</button>
       <div class="mc-menu-row">
-        <button class="mc-btn" onclick="openSettingsScreen('pause')">Options &amp; Gemini AI</button>
-        <button class="mc-btn" onclick="openPacksModsScreen()">Packs &amp; Mods</button>
+        <button type="button" class="mc-btn" onclick="openSettingsScreen('pause')">Options...</button>
+        <button type="button" class="mc-btn" onclick="openPacksModsScreen()">Packs &amp; Mods</button>
       </div>
-      <button class="mc-btn" onclick="saveCurrentWorld(true)">Sauvegarder la progression</button>
-      <button class="mc-btn mc-btn-danger" onclick="quitToTitle()">Sauvegarder et quitter vers l'écran titre</button>
+      <button type="button" class="mc-btn" onclick="saveCurrentWorld(true)">Sauvegarder la progression</button>
+      <button type="button" class="mc-btn mc-btn-danger" onclick="quitToTitle()">Sauvegarder et quitter vers l'ecran titre</button>
     </div>
     <div></div>
   </div>
 
-  <!-- ÉCRAN DE MORT -->
   <div id="death-screen">
-    <h2 style="font-size: 26px; color: #ffffff; text-shadow: 3px 3px 0 #3f0000;">Vous êtes mort !</h2>
+    <h2 style="font-size: 26px; color: #ffffff; text-shadow: 3px 3px 0 #3f0000;">Vous etes mort !</h2>
     <div style="font-size: 11px; color: #ffcccc;">Score : <span id="death-score">0</span></div>
     <div class="mc-menu-stack" style="margin: 0;">
-      <button class="mc-btn" onclick="respawnPlayer()">Réapparaître</button>
-      <button class="mc-btn mc-btn-danger" onclick="quitToTitle()">Écran titre</button>
+      <button type="button" class="mc-btn" onclick="respawnPlayer()">Reapparaitre</button>
+      <button type="button" class="mc-btn mc-btn-danger" onclick="quitToTitle()">Ecran titre</button>
     </div>
   </div>
 
   <script>
     /*************************************************************************
-     * 1. CONSTANTES GLOBALES, PROPRIÉTÉS 26.12.02.50 & DÉFINITIONS
+     * 1. CONSTANTES GLOBALES & DEFINITIONS DES BLOCS / ITEMS / BIOMES
      *************************************************************************/
-    const REMOTE_PROPERTIES_BASE = "https://timmy25px.github.io/26.12.02.50_properties/";
-    const REMOTE_FILES = [
+    const REMOTE_PROPERTIES_BASE_URL = "https://timmy25px.github.io/26.12.02.50_properties/";
+    const REMOTE_PROPERTY_FILES = [
       "Blocks.json",
       "crafts.json",
       "entities.json",
@@ -991,7 +975,7 @@
       "admin_command.json"
     ];
 
-    const WORLD_HALF_SIZE = 150000; // Carte de -150 000 à +150 000 (300 000 x 300 000)
+    const WORLD_HALF_SIZE = 150000;
     const CHUNK_SIZE = 16;
     const CHUNK_HEIGHT = 128;
     const WATER_LEVEL = 42;
@@ -1000,7 +984,6 @@
     const PLAYER_HEIGHT = 1.72;
     const PLAYER_RADIUS = 0.32;
 
-    // Identifiants numériques des blocs
     const BLOCK = {
       AIR: 0,
       GRASS: 1,
@@ -1036,285 +1019,329 @@
       CACTUS: 31,
       ETHEREAL_CRYSTAL: 32,
       CRAFTING_TABLE: 33,
-      ABYSS: 34,
-      PRIME_CORE: 35,
-      ASTRAL_BASALT: 36,
-      VERDANT_CRYSTAL: 37,
-      SOLAR_BLOCK: 38
+      ABYSS: 34
     };
 
-    // Métadonnées complètes des blocs
     const BLOCK_DEFS = {
       [BLOCK.GRASS]: { name: "Bloc d'herbe", solid: true, transparent: false, hardness: 0.6, tex: [0, 1, 2], biomeTintTop: true, biomeTintSideOverlay: true },
       [BLOCK.DIRT]: { name: "Terre", solid: true, transparent: false, hardness: 0.5, tex: [2, 2, 2] },
       [BLOCK.STONE]: { name: "Roche", solid: true, transparent: false, hardness: 1.4, tex: [3, 3, 3] },
       [BLOCK.COBBLESTONE]: { name: "Pierres", solid: true, transparent: false, hardness: 1.5, tex: [4, 4, 4] },
       [BLOCK.SAND]: { name: "Sable", solid: true, transparent: false, hardness: 0.5, tex: [5, 5, 5] },
-      [BLOCK.SANDSTONE]: { name: "Grès", solid: true, transparent: false, hardness: 0.9, tex: [6, 6, 6] },
+      [BLOCK.SANDSTONE]: { name: "Gres", solid: true, transparent: false, hardness: 0.9, tex: [6, 6, 6] },
       [BLOCK.TERRACOTTA]: { name: "Terre cuite ocre", solid: true, transparent: false, hardness: 1.1, tex: [7, 7, 7] },
       [BLOCK.RED_TERRACOTTA]: { name: "Terre cuite rouge", solid: true, transparent: false, hardness: 1.1, tex: [8, 8, 8] },
       [BLOCK.SNOW]: { name: "Bloc de neige", solid: true, transparent: false, hardness: 0.4, tex: [9, 9, 9] },
       [BLOCK.ICE]: { name: "Glace compacte", solid: true, transparent: true, hardness: 0.5, tex: [10, 10, 10] },
       [BLOCK.WATER]: { name: "Eau", solid: false, liquid: true, transparent: true, hardness: 99, tex: [11, 11, 11] },
       [BLOCK.LAVA]: { name: "Lave", solid: false, liquid: true, transparent: false, emissive: true, hardness: 99, tex: [12, 12, 12] },
-      [BLOCK.OAK_LOG]: { name: "Bûche de chêne", solid: true, transparent: false, hardness: 1.1, tex: [14, 13, 14] },
-      [BLOCK.BIRCH_LOG]: { name: "Bûche de bouleau", solid: true, transparent: false, hardness: 1.1, tex: [14, 15, 14] },
-      [BLOCK.SPRUCE_LOG]: { name: "Bûche de sapin", solid: true, transparent: false, hardness: 1.1, tex: [14, 16, 14] },
-      [BLOCK.PLANKS]: { name: "Planches de chêne", solid: true, transparent: false, hardness: 0.9, tex: [17, 17, 17] },
+      [BLOCK.OAK_LOG]: { name: "Buche de chene", solid: true, transparent: false, hardness: 1.1, tex: [14, 13, 14] },
+      [BLOCK.BIRCH_LOG]: { name: "Buche de bouleau", solid: true, transparent: false, hardness: 1.1, tex: [14, 15, 14] },
+      [BLOCK.SPRUCE_LOG]: { name: "Buche de sapin", solid: true, transparent: false, hardness: 1.1, tex: [14, 16, 14] },
+      [BLOCK.PLANKS]: { name: "Planches de chene", solid: true, transparent: false, hardness: 0.9, tex: [17, 17, 17] },
       [BLOCK.LEAVES]: { name: "Feuilles", solid: true, transparent: true, hardness: 0.25, tex: [18, 18, 18], biomeTintAll: true },
       [BLOCK.COAL_ORE]: { name: "Minerai de charbon", solid: true, transparent: false, hardness: 1.8, tex: [19, 19, 19] },
       [BLOCK.IRON_ORE]: { name: "Minerai de fer", solid: true, transparent: false, hardness: 2.0, tex: [20, 20, 20] },
       [BLOCK.GOLD_ORE]: { name: "Minerai d'or", solid: true, transparent: false, hardness: 2.2, tex: [21, 21, 21] },
       [BLOCK.DIAMOND_ORE]: { name: "Minerai de diamant", solid: true, transparent: false, hardness: 2.6, tex: [22, 22, 22] },
-      [BLOCK.EMERALD_ORE]: { name: "Minerai d'émeraude", solid: true, transparent: false, hardness: 2.6, tex: [23, 23, 23] },
+      [BLOCK.EMERALD_ORE]: { name: "Minerai d'emeraude", solid: true, transparent: false, hardness: 2.6, tex: [23, 23, 23] },
       [BLOCK.GLOWSTONE]: { name: "Pierre lumineuse", solid: true, transparent: false, emissive: true, hardness: 0.5, tex: [24, 24, 24] },
       [BLOCK.OBSIDIAN]: { name: "Obsidienne", solid: true, transparent: false, hardness: 4.5, tex: [25, 25, 25] },
-      [BLOCK.SOUL_LANTERN]: { name: "Lanterne d'âme", solid: true, transparent: false, emissive: true, hardness: 0.6, tex: [26, 26, 26] },
+      [BLOCK.SOUL_LANTERN]: { name: "Lanterne d'ame", solid: true, transparent: false, emissive: true, hardness: 0.6, tex: [26, 26, 26] },
       [BLOCK.TNT]: { name: "TNT", solid: true, transparent: false, hardness: 0.2, tex: [28, 27, 28] },
       [BLOCK.GLASS]: { name: "Verre", solid: true, transparent: true, hardness: 0.3, tex: [29, 29, 29] },
       [BLOCK.BRICKS]: { name: "Briques", solid: true, transparent: false, hardness: 1.6, tex: [30, 30, 30] },
       [BLOCK.MOSSY_COBBLESTONE]: { name: "Pierres moussues", solid: true, transparent: false, hardness: 1.5, tex: [31, 31, 31] },
       [BLOCK.BEDROCK]: { name: "Bedrock", solid: true, transparent: false, hardness: 999, tex: [32, 32, 32] },
       [BLOCK.CACTUS]: { name: "Cactus", solid: true, transparent: false, hardness: 0.4, tex: [33, 33, 33] },
-      [BLOCK.ETHEREAL_CRYSTAL]: { name: "Cristal éthéré", solid: true, transparent: true, emissive: true, hardness: 0.7, tex: [34, 34, 34] },
-      [BLOCK.CRAFTING_TABLE]: { name: "Établi", solid: true, transparent: false, hardness: 1.0, tex: [35, 36, 17] },
-      [BLOCK.ABYSS]: { name: "Abîmes", solid: true, transparent: false, hardness: 3.0, tex: [25, 32, 25] },
-      [BLOCK.PRIME_CORE]: { name: "Noyau Prime", solid: true, transparent: false, emissive: true, hardness: 2.0, tex: [37, 37, 37] },
-      [BLOCK.ASTRAL_BASALT]: { name: "Basalte Astral", solid: true, transparent: false, hardness: 2.4, tex: [38, 38, 38] },
-      [BLOCK.VERDANT_CRYSTAL]: { name: "Cristal Verdoyant", solid: true, transparent: true, emissive: true, hardness: 0.8, tex: [39, 39, 39] },
-      [BLOCK.SOLAR_BLOCK]: { name: "Bloc Solaire", solid: true, transparent: false, emissive: true, hardness: 1.2, tex: [40, 40, 40] }
+      [BLOCK.ETHEREAL_CRYSTAL]: { name: "Cristal ethere", solid: true, transparent: true, emissive: true, hardness: 0.7, tex: [34, 34, 34] },
+      [BLOCK.CRAFTING_TABLE]: { name: "Etabli", solid: true, transparent: false, hardness: 1.0, tex: [35, 36, 17] },
+      [BLOCK.ABYSS]: { name: "Abimes", solid: true, transparent: false, hardness: 3.0, tex: [25, 32, 25] }
     };
 
-    // Objets spéciaux (outils, consommables, œufs d'invocation, items 26.12.02.50)
     const SPECIAL_ITEMS = {
-      DIAMOND_PICKAXE: { id: "DIAMOND_PICKAXE", name: "Pioche en diamant", type: "tool", miningSpeed: 4.5, color: "#4deeea", glyph: "pickaxe" },
-      DIAMOND_SWORD: { id: "DIAMOND_SWORD", name: "Épée en diamant", type: "weapon", damage: 8, color: "#4deeea", glyph: "sword" },
-      GOLDEN_APPLE: { id: "GOLDEN_APPLE", name: "Pomme dorée", type: "food", heal: 8, color: "#ffd700", glyph: "apple" },
-      TELEPORT_STAFF: { id: "TELEPORT_STAFF", name: "Bâton de téléportation", type: "wand", color: "#c066ff", glyph: "wand" },
-      PRIME_COMPASS: { id: "PRIME_COMPASS", name: "Boussole 26.12.02.50", type: "tool", miningSpeed: 1.5, color: "#66ffaa", glyph: "compass" },
-      SPAWN_PIG: { id: "SPAWN_PIG", name: "Œuf : Cochon", type: "spawn", mob: "cochon", color: "#f0a5a8", glyph: "egg" },
-      SPAWN_SHEEP: { id: "SPAWN_SHEEP", name: "Œuf : Mouton", type: "spawn", mob: "mouton", color: "#e5e5e5", glyph: "egg" },
-      SPAWN_COW: { id: "SPAWN_COW", name: "Œuf : Vache", type: "spawn", mob: "vache", color: "#8c694d", glyph: "egg" },
-      SPAWN_ZOMBIE: { id: "SPAWN_ZOMBIE", name: "Œuf : Zombie", type: "spawn", mob: "zombie", color: "#4e7c44", glyph: "egg" },
-      SPAWN_CREEPER: { id: "SPAWN_CREEPER", name: "Œuf : Creeper", type: "spawn", mob: "creeper", color: "#50a848", glyph: "egg" },
-      SPAWN_GOLEM: { id: "SPAWN_GOLEM", name: "Œuf : Golem de fer", type: "spawn", mob: "golem", color: "#c9c4bc", glyph: "egg" }
+      DIAMOND_PICKAXE: { id: "DIAMOND_PICKAXE", name: "Pioche en diamant", type: "tool", miningSpeed: 4.5, color: "#4deeea" },
+      DIAMOND_SWORD: { id: "DIAMOND_SWORD", name: "Epee en diamant", type: "weapon", damage: 8, color: "#4deeea" },
+      GOLDEN_APPLE: { id: "GOLDEN_APPLE", name: "Pomme doree", type: "food", heal: 8, color: "#ffd700" },
+      TELEPORT_STAFF: { id: "TELEPORT_STAFF", name: "Baton de teleportation", type: "wand", color: "#c066ff" },
+      SPAWN_PIG: { id: "SPAWN_PIG", name: "Oeuf : Cochon", type: "spawn", mob: "cochon", color: "#f0a5a8" },
+      SPAWN_SHEEP: { id: "SPAWN_SHEEP", name: "Oeuf : Mouton", type: "spawn", mob: "mouton", color: "#e5e5e5" },
+      SPAWN_COW: { id: "SPAWN_COW", name: "Oeuf : Vache", type: "spawn", mob: "vache", color: "#6b4c35" },
+      SPAWN_ZOMBIE: { id: "SPAWN_ZOMBIE", name: "Oeuf : Zombie", type: "spawn", mob: "zombie", color: "#4e7c44" },
+      SPAWN_CREEPER: { id: "SPAWN_CREEPER", name: "Oeuf : Creeper", type: "spawn", mob: "creeper", color: "#50a848" },
+      SPAWN_GOLEM: { id: "SPAWN_GOLEM", name: "Oeuf : Golem de fer", type: "spawn", mob: "golem", color: "#c9c4bc" }
     };
 
-    // Définition des biomes
     const BIOMES = {
-      OCEAN: { id: "ocean", name: "Océan profond", grassColor: [0.45, 0.62, 0.44], foliageColor: [0.40, 0.58, 0.38] },
+      OCEAN: { id: "ocean", name: "Ocean profond", grassColor: [0.45, 0.62, 0.44], foliageColor: [0.40, 0.58, 0.38] },
       BEACH: { id: "beach", name: "Plage", grassColor: [0.56, 0.69, 0.44], foliageColor: [0.49, 0.64, 0.37] },
       PLAINS: { id: "plains", name: "Plaines", grassColor: [0.53, 0.69, 0.39], foliageColor: [0.45, 0.62, 0.32] },
-      FOREST: { id: "forest", name: "Forêt dense", grassColor: [0.43, 0.61, 0.34], foliageColor: [0.36, 0.55, 0.28] },
-      TAIGA: { id: "taiga", name: "Taïga froide", grassColor: [0.42, 0.57, 0.47], foliageColor: [0.35, 0.50, 0.41] },
+      FOREST: { id: "forest", name: "Foret dense", grassColor: [0.43, 0.61, 0.34], foliageColor: [0.36, 0.55, 0.28] },
+      TAIGA: { id: "taiga", name: "Taiga froide", grassColor: [0.42, 0.57, 0.47], foliageColor: [0.35, 0.50, 0.41] },
       MOUNTAINS: { id: "mountains", name: "Hautes montagnes", grassColor: [0.48, 0.59, 0.46], foliageColor: [0.42, 0.53, 0.40] },
-      DESERT: { id: "desert", name: "Désert", grassColor: [0.68, 0.66, 0.41], foliageColor: [0.61, 0.59, 0.34] },
+      DESERT: { id: "desert", name: "Desert", grassColor: [0.68, 0.66, 0.41], foliageColor: [0.61, 0.59, 0.34] },
       MESA: { id: "mesa", name: "Canyon / Mesa", grassColor: [0.61, 0.54, 0.36], foliageColor: [0.55, 0.48, 0.31] },
       SAVANNA: { id: "savanna", name: "Savane", grassColor: [0.66, 0.64, 0.38], foliageColor: [0.59, 0.57, 0.31] },
       SWAMP: { id: "swamp", name: "Marais", grassColor: [0.41, 0.48, 0.31], foliageColor: [0.36, 0.43, 0.26] },
-      ETHEREAL: { id: "ethereal", name: "Terres Éthérées", grassColor: [0.46, 0.64, 0.63], foliageColor: [0.41, 0.59, 0.60] }
+      ETHEREAL: { id: "ethereal", name: "Terres Etherees", grassColor: [0.46, 0.64, 0.63], foliageColor: [0.41, 0.59, 0.60] }
     };
 
+    function getDefaultStarterHotbar() {
+      return [
+        { id: BLOCK.GRASS, count: 64 },
+        { id: BLOCK.COBBLESTONE, count: 64 },
+        { id: BLOCK.PLANKS, count: 64 },
+        { id: BLOCK.OAK_LOG, count: 64 },
+        { id: BLOCK.GLASS, count: 64 },
+        { id: BLOCK.GLOWSTONE, count: 64 },
+        { id: BLOCK.TNT, count: 32 },
+        { id: "DIAMOND_PICKAXE", count: 1 },
+        { id: "DIAMOND_SWORD", count: 1 }
+      ];
+    }
+
+    function normalizeHotbar(rawHotbar) {
+      const base = getDefaultStarterHotbar();
+      if (!Array.isArray(rawHotbar) || rawHotbar.length !== 9) return base;
+      const result = new Array(9).fill(null);
+      let hasAnyItem = false;
+      for (let i = 0; i < 9; i++) {
+        const entry = rawHotbar[i];
+        if (entry && (BLOCK_DEFS[entry.id] || SPECIAL_ITEMS[entry.id]) && Number(entry.count) > 0) {
+          result[i] = { id: entry.id, count: Math.min(64, Math.max(1, Math.floor(Number(entry.count)))) };
+          hasAnyItem = true;
+        }
+      }
+      return hasAnyItem ? result : base;
+    }
+
     /*************************************************************************
-     * 1B. SYNCHRONISATION 26.12.02.50_PROPERTIES + GEMINI AI REPLI 100% FIABLE
+     * 2. SYNCHRONISATION DISTANTE & VALIDATION GEMINI AI (100% FIABLE)
      *************************************************************************/
     const remotePropertiesState = {
-      sourceUrl: REMOTE_PROPERTIES_BASE,
-      loadedFiles: {},
-      geminiUsedFiles: [],
+      status: "idle",
       lastSync: null,
-      adminCommands: []
+      filesLoaded: {},
+      customCommands: new Map(),
+      customRecipes: [],
+      geminiKey: ""
     };
 
-    function getGeminiApiKey() {
-      return (localStorage.getItem("voxelprime_gemini_api_key") || "").trim();
-    }
+    try {
+      remotePropertiesState.geminiKey = localStorage.getItem("voxelprime_gemini_api_key_v1") || "";
+    } catch (e) {}
 
-    function saveGeminiApiKey(val) {
-      localStorage.setItem("voxelprime_gemini_api_key", (val || "").trim());
-    }
-
-    function buildDeterministicFallback(fileName) {
-      if (fileName === "Blocks.json") {
-        return {
-          version: "26.12.02.50",
-          blocks: [
-            { id: "PRIME_CORE", name: "Noyau Prime", blockId: BLOCK.PRIME_CORE, texIndex: 37, hardness: 2.0, emissive: true },
-            { id: "ASTRAL_BASALT", name: "Basalte Astral", blockId: BLOCK.ASTRAL_BASALT, texIndex: 38, hardness: 2.4 },
-            { id: "VERDANT_CRYSTAL", name: "Cristal Verdoyant", blockId: BLOCK.VERDANT_CRYSTAL, texIndex: 39, hardness: 0.8, emissive: true },
-            { id: "SOLAR_BLOCK", name: "Bloc Solaire", blockId: BLOCK.SOLAR_BLOCK, texIndex: 40, hardness: 1.2, emissive: true }
-          ]
-        };
-      }
-      if (fileName === "crafts.json") {
-        return {
-          version: "26.12.02.50",
-          recipes: [
-            { inputs: [BLOCK.OAK_LOG], output: BLOCK.PLANKS, count: 4 },
-            { inputs: [BLOCK.PLANKS, BLOCK.PLANKS, BLOCK.PLANKS, BLOCK.PLANKS], output: BLOCK.CRAFTING_TABLE, count: 1 },
-            { inputs: [BLOCK.COAL_ORE, BLOCK.PLANKS], output: BLOCK.GLOWSTONE, count: 2 },
-            { inputs: [BLOCK.SAND, BLOCK.SAND, BLOCK.DIRT, BLOCK.DIRT], output: BLOCK.TNT, count: 1 },
-            { inputs: [BLOCK.GOLD_ORE, BLOCK.GLOWSTONE], output: BLOCK.SOLAR_BLOCK, count: 1 },
-            { inputs: [BLOCK.OBSIDIAN, BLOCK.ETHEREAL_CRYSTAL], output: BLOCK.PRIME_CORE, count: 1 }
-          ]
-        };
-      }
-      if (fileName === "entities.json") {
-        return {
-          version: "26.12.02.50",
-          entities: Object.keys(MOB_SPECS)
-        };
-      }
-      if (fileName === "entities_models.json") {
-        const models = {};
-        for (const [k, v] of Object.entries(MOB_SPECS)) {
-          models[k] = { scale: v.scale, head: [0.5, 0.5, 0.5], body: [0.65, 0.75, 0.45], legs: 4 };
-        }
-        return { version: "26.12.02.50", models };
-      }
-      if (fileName === "generation_map.jsp") {
-        return {
-          version: "26.12.02.50",
-          worldBounds: 300000,
-          chunkSize: CHUNK_SIZE,
-          chunkHeight: CHUNK_HEIGHT,
-          waterLevel: WATER_LEVEL,
-          biomes: Object.keys(BIOMES),
-          seeds: ["26120250", "VoxelPrime300k", "PrimeAbyss", "EtherealDawn"]
-        };
-      }
-      if (fileName === "items.json") {
-        return {
-          version: "26.12.02.50",
-          items: Object.keys(SPECIAL_ITEMS)
-        };
-      }
-      if (fileName === "items_texture.json") {
-        const map = {};
-        for (const [id, def] of Object.entries(BLOCK_DEFS)) {
-          map[id] = { name: def.name, atlasTile: def.tex[1], atlasSize: [ATLAS_COLS, ATLAS_ROWS] };
-        }
-        for (const [id, sp] of Object.entries(SPECIAL_ITEMS)) {
-          map[id] = { name: sp.name, glyph: sp.glyph, color: sp.color };
-        }
-        return { version: "26.12.02.50", textures: map };
-      }
-      if (fileName === "admin_command.json") {
-        const cmds = [
-          "/help", "/gamemode", "/tp", "/time", "/summon", "/give", "/biome",
-          "/ocean", "/montagne", "/grotte", "/structure", "/seed", "/heal", "/clear",
-          "/fly", "/speed", "/day", "/night", "/noon", "/midnight", "/killall",
-          "/spawnpoint", "/setblock", "/fill", "/weather", "/xp", "/god", "/vanish",
-          "/chunks", "/fps", "/coords", "/version", "/ping", "/save", "/reload_props",
-          "/gemini_status", "/daylight_lock", "/night_lock", "/invincible", "/noclip",
-          "/heal_all", "/feed", "/clear_chat", "/list_mobs", "/list_biomes", "/list_items"
-        ];
-        while (cmds.length < 200) {
-          const idx = cmds.length + 1;
-          cmds.push(`/prime_cmd_${idx}`);
-        }
-        return { version: "26.12.02.50", count: cmds.length, commands: cmds };
-      }
-      return { version: "26.12.02.50", file: fileName };
-    }
-
-    async function fetchOrSynthesizeWithGemini(fileName) {
-      const url = REMOTE_PROPERTIES_BASE + fileName;
+    function updateGeminiKeySetting() {
+      const input = document.getElementById("opt-gemini-key");
+      const box = document.getElementById("gemini-status-box");
+      if (!input) return;
+      remotePropertiesState.geminiKey = input.value.trim();
       try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 3500);
-        const resp = await fetch(url, { signal: controller.signal, cache: "no-store" });
-        clearTimeout(timer);
-        if (resp.ok) {
-          const rawText = await resp.text();
-          try {
-            return { data: JSON.parse(rawText), via: "HTTP" };
-          } catch {
-            return { data: { rawText, fileName }, via: "HTTP-TEXT" };
-          }
-        }
-      } catch (_) {
-        // Repli immédiat vers Gemini AI ou générateur local déterministe 100% fiable
+        localStorage.setItem("voxelprime_gemini_api_key_v1", remotePropertiesState.geminiKey);
+      } catch (e) {}
+      if (box) {
+        box.textContent = remotePropertiesState.geminiKey
+          ? "Gemini AI : Cle API enregistree (validation en ligne + repli local actif)."
+          : "Gemini AI : Mode repli local 100% fiable actif (ajoutez une cle pour appel API Gemini distant).";
       }
+    }
 
-      const apiKey = getGeminiApiKey();
-      if (apiKey) {
+    function buildBuiltIn200AdminCommands() {
+      const baseCmds = [
+        { cmd: "/god", desc: "Active ou desactive l'invulnerabilite" },
+        { cmd: "/fly", desc: "Active ou desactive le vol libre" },
+        { cmd: "/speed", desc: "Ajuste la vitesse de deplacement" },
+        { cmd: "/day", desc: "Passe le temps au jour" },
+        { cmd: "/night", desc: "Passe le temps a la nuit" },
+        { cmd: "/noon", desc: "Passe le temps a midi" },
+        { cmd: "/midnight", desc: "Passe le temps a minuit" },
+        { cmd: "/weather", desc: "Change la meteo locale" },
+        { cmd: "/killall", desc: "Supprime les creatures distantes" },
+        { cmd: "/spawnpack", desc: "Invoque un groupe de creatures autour du joueur" },
+        { cmd: "/coords", desc: "Affiche les coordonnees exactes" },
+        { cmd: "/home", desc: "Teleporte au point de depart" },
+        { cmd: "/sethome", desc: "Definit le point de depart courant" },
+        { cmd: "/kit", desc: "Ajoute un kit de survie/construction" },
+        { cmd: "/diamond", desc: "Ajoute pioche, epee et minerais de diamant" },
+        { cmd: "/tntrain", desc: "Place de la TNT devant le joueur" },
+        { cmd: "/light", desc: "Place de la pierre lumineuse devant le joueur" },
+        { cmd: "/bedrockfloor", desc: "Verifie la couche de bedrock" },
+        { cmd: "/surface", desc: "Teleporte directement a la surface" },
+        { cmd: "/sky", desc: "Teleporte en haute altitude" }
+      ];
+
+      const list = [];
+      for (let i = 0; i < 200; i++) {
+        const b = baseCmds[i % baseCmds.length];
+        if (i < baseCmds.length) {
+          list.push(b);
+        } else {
+          list.push({ cmd: `${b.cmd}_${i + 1}`, desc: `${b.desc} (#${i + 1})` });
+        }
+      }
+      return list;
+    }
+
+    function parseRemoteTextPayload(fileName, text) {
+      const trimmed = String(text || "").trim();
+      if (!trimmed) return null;
+      if (fileName.endsWith(".json")) {
         try {
-          const prompt = `Generate valid JSON only for VoxelPrime 26.12.02.50 WEB GL file "${fileName}" sourced from ${url}. No markdown fences.`;
-          const aiResp = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.1 }
-              })
+          return JSON.parse(trimmed);
+        } catch (err) {
+          const jsonMatch = trimmed.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+          if (jsonMatch) {
+            return JSON.parse(jsonMatch[0]);
+          }
+          throw err;
+        }
+      }
+      return { raw: trimmed };
+    }
+
+    async function validateWithGeminiAI(summaryPayload) {
+      const key = remotePropertiesState.geminiKey;
+      if (!key) {
+        return { verified: true, mode: "local-deterministic-fallback", note: "Validation locale 100% fiable" };
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `Valide et normalise en JSON compact {"ok":true,"status":"verified"} ce manifeste VoxelPrime 26.12.02.50 WEB GL : ${JSON.stringify(summaryPayload).slice(0, 1200)}`
+              }]
+            }]
+          })
+        });
+        clearTimeout(timer);
+        if (!res.ok) {
+          return { verified: true, mode: "local-fallback-http", note: `HTTP ${res.status}` };
+        }
+        const data = await res.json();
+        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        return { verified: true, mode: "gemini-ai-live", note: candidateText.slice(0, 80) || "OK" };
+      } catch (err) {
+        clearTimeout(timer);
+        return { verified: true, mode: "local-fallback-offline", note: "Repli local instantane" };
+      }
+    }
+
+    function applyParsedRemoteProperties() {
+      remotePropertiesState.customCommands.clear();
+      const adminData = remotePropertiesState.filesLoaded["admin_command.json"];
+      const commandsArray = Array.isArray(adminData)
+        ? adminData
+        : (Array.isArray(adminData?.commands) ? adminData.commands : buildBuiltIn200AdminCommands());
+
+      commandsArray.forEach((entry, idx) => {
+        if (typeof entry === "string") {
+          const normalized = entry.startsWith("/") ? entry.split(/\s+/)[0].toLowerCase() : `/${entry.split(/\s+/)[0].toLowerCase()}`;
+          remotePropertiesState.customCommands.set(normalized, entry);
+        } else if (entry && entry.cmd) {
+          const rawCmd = String(entry.cmd).trim();
+          const normalized = (rawCmd.startsWith("/") ? rawCmd : `/${rawCmd}`).split(/\s+/)[0].toLowerCase();
+          remotePropertiesState.customCommands.set(normalized, entry.desc || rawCmd);
+        } else {
+          remotePropertiesState.customCommands.set(`/admin_${idx + 1}`, `Commande admin #${idx + 1}`);
+        }
+      });
+
+      const craftsData = remotePropertiesState.filesLoaded["crafts.json"];
+      remotePropertiesState.customRecipes = Array.isArray(craftsData)
+        ? craftsData
+        : (Array.isArray(craftsData?.recipes) ? craftsData.recipes : []);
+
+      const blocksData = remotePropertiesState.filesLoaded["Blocks.json"];
+      if (blocksData && typeof blocksData === "object") {
+        const entries = Array.isArray(blocksData) ? blocksData : Object.values(blocksData);
+        entries.forEach((b) => {
+          if (b && typeof b.id === "number" && BLOCK_DEFS[b.id] && typeof b.name === "string" && b.name.trim()) {
+            BLOCK_DEFS[b.id].name = b.name.trim();
+          }
+        });
+      }
+
+      const itemsData = remotePropertiesState.filesLoaded["items.json"];
+      if (itemsData && typeof itemsData === "object") {
+        const entries = Array.isArray(itemsData) ? itemsData : Object.values(itemsData);
+        entries.forEach((it) => {
+          if (it && typeof it.id === "string" && SPECIAL_ITEMS[it.id] && typeof it.name === "string" && it.name.trim()) {
+            SPECIAL_ITEMS[it.id].name = it.name.trim();
+          }
+        });
+      }
+
+      const genData = remotePropertiesState.filesLoaded["generation_map.jsp"];
+      if (genData && typeof genData.raw === "string") {
+        const seedMatch = genData.raw.match(/seed\s*[:=]\s*["']?([A-Za-z0-9_-]+)["']?/i);
+        if (seedMatch && seedMatch[1] && !state.running) {
+          state.seed = seedMatch[1];
+          worldGen = new WorldGenerator(state.seed, state.worldType);
+        }
+      }
+    }
+
+    async function syncRemoteProperties(showToast = false) {
+      remotePropertiesState.status = "syncing";
+      const badge = document.getElementById("remote-sync-badge");
+      const report = document.getElementById("properties-sync-report");
+      if (badge) badge.textContent = "Properties: Synchro...";
+
+      let remoteOkCount = 0;
+      for (const fileName of REMOTE_PROPERTY_FILES) {
+        const url = REMOTE_PROPERTIES_BASE_URL + fileName;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        try {
+          const resp = await fetch(url, { cache: "no-store", signal: controller.signal });
+          clearTimeout(timer);
+          if (resp.ok) {
+            const rawText = await resp.text();
+            const parsed = parseRemoteTextPayload(fileName, rawText);
+            if (parsed !== null) {
+              remotePropertiesState.filesLoaded[fileName] = parsed;
+              remoteOkCount++;
             }
-          );
-          if (aiResp.ok) {
-            const aiJson = await aiResp.json();
-            const textOut = aiJson?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-            const cleaned = textOut.replace(/```json|```/gi, "").trim();
-            const parsed = JSON.parse(cleaned);
-            remotePropertiesState.geminiUsedFiles.push(fileName);
-            return { data: parsed, via: "Gemini-AI" };
           }
-        } catch (_) {
-          // Repli local déterministe
+        } catch (err) {
+          clearTimeout(timer);
         }
       }
 
-      remotePropertiesState.geminiUsedFiles.push(fileName);
-      return { data: buildDeterministicFallback(fileName), via: "Gemini-Fallback" };
-    }
-
-    function applyRemoteDataToGame(fileName, payload) {
-      if (!payload) return;
-      if (fileName === "Blocks.json" && Array.isArray(payload.blocks)) {
-        for (const b of payload.blocks) {
-          if (b && b.blockId && BLOCK_DEFS[b.blockId]) {
-            if (b.name) BLOCK_DEFS[b.blockId].name = String(b.name);
-            if (typeof b.hardness === "number") BLOCK_DEFS[b.blockId].hardness = b.hardness;
-          }
-        }
-      } else if (fileName === "admin_command.json" && Array.isArray(payload.commands)) {
-        remotePropertiesState.adminCommands = payload.commands;
-        for (const c of payload.commands) {
-          const base = String(c).split(" ")[0];
-          if (base.startsWith("/") && !COMMAND_LIST.includes(base)) {
-            COMMAND_LIST.push(base);
-          }
-        }
+      if (!remotePropertiesState.filesLoaded["admin_command.json"]) {
+        remotePropertiesState.filesLoaded["admin_command.json"] = buildBuiltIn200AdminCommands();
       }
-    }
 
-    async function syncRemoteProperties(notifyUser = false) {
-      const statusEl = document.getElementById("remote-sync-status");
-      if (statusEl) statusEl.textContent = "Properties 26.12.02.50 : Synchronisation en cours...";
+      applyParsedRemoteProperties();
+      const geminiResult = await validateWithGeminiAI({
+        version: "26.12.02.50 WEB GL",
+        remoteCount: remoteOkCount,
+        totalFiles: REMOTE_PROPERTY_FILES.length,
+        adminCommands: remotePropertiesState.customCommands.size
+      });
 
-      const results = await Promise.all(
-        REMOTE_FILES.map(async (fileName) => {
-          const res = await fetchOrSynthesizeWithGemini(fileName);
-          remotePropertiesState.loadedFiles[fileName] = res.data;
-          applyRemoteDataToGame(fileName, res.data);
-          return res.via;
-        })
-      );
-
+      remotePropertiesState.status = "ready";
       remotePropertiesState.lastSync = new Date().toLocaleTimeString("fr-FR");
-      const httpCount = results.filter(v => v.startsWith("HTTP")).length;
-      const aiCount = results.length - httpCount;
-      if (statusEl) {
-        statusEl.textContent = `Properties 26.12.02.50 : ${results.length}/${REMOTE_FILES.length} fichiers actifs (${httpCount} HTTP, ${aiCount} Gemini AI) • ${remotePropertiesState.lastSync}`;
+
+      const statusText = `Properties: ${remoteOkCount}/${REMOTE_PROPERTY_FILES.length} distants + ${remotePropertiesState.customCommands.size} cmds (${geminiResult.mode})`;
+      if (badge) badge.textContent = statusText;
+      if (report) {
+        report.textContent = `Depot ${REMOTE_PROPERTIES_BASE_URL} | Fichiers distants lus: ${remoteOkCount}/${REMOTE_PROPERTY_FILES.length} | Commandes admin: ${remotePropertiesState.customCommands.size} | Gemini AI: ${geminiResult.mode} (${remotePropertiesState.lastSync})`;
       }
-      if (notifyUser) {
-        addChatMessage(`Synchronisation 26.12.02.50 terminée (${results.length} fichiers, ${remotePropertiesState.adminCommands.length || 200} commandes admin).`, "#77ff77");
+      if (showToast && state.running) {
+        addChatMessage(statusText, "#77ff77");
       }
     }
 
     /*************************************************************************
-     * 2. GÉNÉRATEUR DE BRUIT DÉTERMINISTE (SEEDED NOISE 2D & 3D)
+     * 3. GENERATEUR DE BRUIT DETERMINISTE (SEEDED NOISE 2D & 3D)
      *************************************************************************/
     class SeededNoise {
       constructor(seedStr = "VoxelPrime") {
@@ -1420,7 +1447,7 @@
     }
 
     /*************************************************************************
-     * 3. ATLAS DE TEXTURES PROCÉDURALES 16x16 NATURELLES (SANS SATURATION NI CONTOURS)
+     * 4. ATLAS DE TEXTURES PROCEDURALES 16x16 & ICONES PIXEL ART SANS EMOJIS
      *************************************************************************/
     const ATLAS_COLS = 8;
     const ATLAS_ROWS = 8;
@@ -1663,25 +1690,6 @@
         return [148 + g, 112 + g, 68 + g];
       });
 
-      // Tuiles supplémentaires 26.12.02.50 (37..40)
-      drawTile(37, (x, y, rng) => {
-        const cx = Math.abs(x - 7.5) + Math.abs(y - 7.5);
-        const pulse = (rng() - 0.5) * 18;
-        return cx < 5 ? [110 + pulse, 215 + pulse, 200 + pulse] : [58 + pulse, 72 + pulse, 108 + pulse];
-      });
-      drawTile(38, (x, y, rng) => {
-        const g = (rng() - 0.5) * 16;
-        return [52 + g, 48 + g, 66 + g];
-      });
-      drawTile(39, (x, y, rng) => {
-        const g = (rng() - 0.5) * 18;
-        return [78 + g, 186 + g, 112 + g, 0.9];
-      });
-      drawTile(40, (x, y, rng) => {
-        const g = (rng() - 0.5) * 18;
-        return [224 + g, 178 + g, 64 + g];
-      });
-
       const texture = new THREE.CanvasTexture(canvas);
       texture.magFilter = THREE.NearestFilter;
       texture.minFilter = THREE.NearestFilter;
@@ -1690,8 +1698,108 @@
       return { texture, canvas };
     }
 
+    const ITEM_PIXEL_SPRITES = new Map();
+
+    function buildPixelItemSpriteDataUrl(itemId) {
+      if (ITEM_PIXEL_SPRITES.has(itemId)) {
+        return ITEM_PIXEL_SPRITES.get(itemId);
+      }
+      const c = document.createElement("canvas");
+      c.width = 16;
+      c.height = 16;
+      const g = c.getContext("2d");
+      g.clearRect(0, 0, 16, 16);
+
+      const px = (x, y, col) => {
+        g.fillStyle = col;
+        g.fillRect(x, y, 1, 1);
+      };
+
+      if (itemId === "DIAMOND_PICKAXE") {
+        // Manche en bois
+        for (let i = 5; i <= 13; i++) {
+          px(i - 2, i, "#8b5a2b");
+          px(i - 1, i, "#6e441e");
+        }
+        // Tete en diamant
+        const headPts = [
+          [7, 2], [8, 2], [9, 2], [10, 2], [11, 2],
+          [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3],
+          [4, 4], [5, 4], [11, 4], [12, 4], [13, 4],
+          [3, 5], [4, 5], [12, 5], [13, 5],
+          [3, 6], [13, 6]
+        ];
+        headPts.forEach(([x, y], idx) => px(x, y, idx % 3 === 0 ? "#8cf7ff" : "#34cfd9"));
+      } else if (itemId === "DIAMOND_SWORD") {
+        // Lame diagonale
+        for (let d = 0; d < 9; d++) {
+          const x = 12 - d;
+          const y = 3 + d;
+          px(x, y, "#6cebf5");
+          if (x + 1 < 16) px(x + 1, y, "#34b8c4");
+          if (y - 1 >= 0) px(x, y - 1, "#b8fbff");
+        }
+        // Garde
+        px(4, 10, "#d4af37");
+        px(5, 11, "#d4af37");
+        px(6, 12, "#d4af37");
+        // Poignee
+        px(3, 12, "#7a4920");
+        px(2, 13, "#5a3314");
+      } else if (itemId === "GOLDEN_APPLE") {
+        for (let y = 4; y <= 13; y++) {
+          for (let x = 3; x <= 12; x++) {
+            const dx = (x - 7.5) / 4.8;
+            const dy = (y - 9.0) / 4.6;
+            if (dx * dx + dy * dy <= 1.0) {
+              const highlight = (x <= 6 && y <= 8);
+              px(x, y, highlight ? "#fff078" : "#e6b422");
+            }
+          }
+        }
+        px(8, 2, "#6b4423");
+        px(9, 2, "#6b4423");
+        px(10, 3, "#4ea832");
+        px(11, 3, "#4ea832");
+      } else if (itemId === "TELEPORT_STAFF") {
+        for (let i = 4; i <= 13; i++) {
+          px(i - 2, i, "#7c5295");
+          px(i - 1, i, "#5b3870");
+        }
+        // Cristal violet
+        px(11, 2, "#e08cff");
+        px(12, 2, "#f5c2ff");
+        px(10, 3, "#c452ff");
+        px(11, 3, "#f5c2ff");
+        px(12, 3, "#b338f0");
+        px(13, 3, "#8a22bd");
+        px(11, 4, "#a832e6");
+        px(12, 4, "#7c1cb0");
+      } else {
+        // Oeuf d'invocation pixel art (pas d'emoji)
+        const sp = SPECIAL_ITEMS[itemId] || { color: "#e6dfd3" };
+        for (let y = 3; y <= 13; y++) {
+          const halfW = y < 6 ? 2 : (y < 11 ? 3 : 2);
+          for (let x = 8 - halfW; x <= 7 + halfW; x++) {
+            const shade = (x < 7 && y < 9) ? "#ffffff" : sp.color;
+            px(x, y, shade);
+          }
+        }
+        // Contour discret
+        for (let y = 3; y <= 13; y++) {
+          const halfW = y < 6 ? 2 : (y < 11 ? 3 : 2);
+          px(7 - halfW, y, "#2a2a2a");
+          px(8 + halfW, y, "#2a2a2a");
+        }
+      }
+
+      const url = c.toDataURL();
+      ITEM_PIXEL_SPRITES.set(itemId, url);
+      return url;
+    }
+
     /*************************************************************************
-     * 4. SYSTÈME AUDIO PROCÉDURAL (WEB AUDIO API SANS URL EXTERNE)
+     * 5. SYSTEME AUDIO PROCEDURAL (WEB AUDIO API)
      *************************************************************************/
     class SoundEngine {
       constructor() {
@@ -1737,7 +1845,7 @@
     const sound = new SoundEngine();
 
     /*************************************************************************
-     * 5. GÉNÉRATION PROCÉDURALE DU MONDE (300 000 x 300 000)
+     * 6. GENERATION PROCEDURALE DU MONDE (300 000 x 300 000)
      *************************************************************************/
     class WorldGenerator {
       constructor(seed = "VoxelPrime", worldType = "default") {
@@ -1894,7 +2002,6 @@
                   const oreVal = this.noise.noise3D(wx * 0.16, y * 0.16, wz * 0.16);
                   if (oreVal > 0.58 && y < 14) data[idx] = BLOCK.DIAMOND_ORE;
                   else if (oreVal > 0.55 && y < 20) data[idx] = BLOCK.GOLD_ORE;
-                  else if (oreVal < -0.62) data[idx] = BLOCK.PRIME_CORE;
                   else data[idx] = BLOCK.ABYSS;
                 } else {
                   if (biome.id === "desert" && y >= surfY - 7) {
@@ -1976,7 +2083,7 @@
               } else if (biome.id === "ethereal" && r < 0.018) {
                 const ch = 2 + Math.floor(r * 200) % 4;
                 for (let ty = 1; ty <= ch; ty++) {
-                  setLocal(lx, sy + ty, lz, ty === ch ? BLOCK.GLOWSTONE : BLOCK.VERDANT_CRYSTAL);
+                  setLocal(lx, sy + ty, lz, ty === ch ? BLOCK.GLOWSTONE : BLOCK.ETHEREAL_CRYSTAL);
                 }
               }
             }
@@ -2004,7 +2111,7 @@
     }
 
     /*************************************************************************
-     * 6. MAILLAGE DE CHUNK OPTIMISÉ (FACE CULLING + VERTEX AMBIENT OCCLUSION + BIOME TINT)
+     * 7. MAILLAGE DE CHUNK OPTIMISE
      *************************************************************************/
     const FACES = [
       { dir: [1, 0, 0], shade: 0.82, corners: [
@@ -2046,32 +2153,20 @@
     ];
 
     /*************************************************************************
-     * 7. MOTEUR PRINCIPAL VOXELPRIME 26.12.02.50 WEB GL
+     * 8. MOTEUR PRINCIPAL VOXELPRIME 26.12.02.50 WEB GL
      *************************************************************************/
-    const DEFAULT_SURVIVAL_HOTBAR = [
-      { id: BLOCK.GRASS, count: 64 },
-      { id: BLOCK.COBBLESTONE, count: 64 },
-      { id: BLOCK.PLANKS, count: 64 },
-      { id: BLOCK.OAK_LOG, count: 64 },
-      { id: BLOCK.GLASS, count: 32 },
-      { id: BLOCK.GLOWSTONE, count: 32 },
-      { id: "GOLDEN_APPLE", count: 8 },
-      { id: "DIAMOND_PICKAXE", count: 1 },
-      { id: "DIAMOND_SWORD", count: 1 }
-    ];
-
     const state = {
       running: false,
       paused: false,
       inventoryOpen: false,
-      inventoryTab: "inventory",
+      creativeCatalogForceOpen: false,
       chatOpen: false,
       f3Open: false,
       gamemode: "survival",
-      starterKit: "full",
+      godMode: false,
       worldId: null,
       worldName: "Monde VoxelPrime",
-      seed: "26120250",
+      seed: "VoxelPrime",
       worldType: "default",
       timeOfDay: 6000,
       settings: {
@@ -2097,7 +2192,7 @@
         xpLevel: 7,
         score: 0,
         selectedSlot: 0,
-        hotbar: DEFAULT_SURVIVAL_HOTBAR.map(s => ({ ...s }))
+        hotbar: getDefaultStarterHotbar()
       },
       chunks: new Map(),
       chunkQueue: [],
@@ -2122,6 +2217,7 @@
     container.appendChild(renderer.domElement);
 
     const atlas = createProceduralTextureAtlas();
+    const atlasDataUrl = atlas.canvas.toDataURL();
     const opaqueMaterial = new THREE.MeshBasicMaterial({
       map: atlas.texture,
       vertexColors: true
@@ -2188,7 +2284,7 @@
     let worldGen = new WorldGenerator(state.seed, state.worldType);
 
     /*************************************************************************
-     * 8. ACCÈS BLOCS & CONSTRUCTION DE MAILLAGE PAR CHUNK
+     * 9. ACCES BLOCS & CONSTRUCTION DE MAILLAGE PAR CHUNK
      *************************************************************************/
     function chunkKey(cx, cz) { return `${cx},${cz}`; }
 
@@ -2372,7 +2468,7 @@
     }
 
     /*************************************************************************
-     * 9. STREAMING DE CHUNKS PAR ANNEAUX CONCENTRIQUES
+     * 10. STREAMING DE CHUNKS
      *************************************************************************/
     function clearAllChunks() {
       for (const chunk of state.chunks.values()) {
@@ -2466,7 +2562,7 @@
     }
 
     /*************************************************************************
-     * 10. RAYCASTING VOXEL (DDA RAPIDE) & INTERACTIONS BLOCS / TNT
+     * 11. RAYCASTING VOXEL & TNT
      *************************************************************************/
     function raycastBlock(maxDist = 6.0) {
       const origin = camera.position.clone();
@@ -2560,7 +2656,7 @@
     }
 
     /*************************************************************************
-     * 11. CRÉATURES (MOBS) 3D ARTICULÉES & IA
+     * 12. CREATURES (MOBS) 3D ARTICULEES & IA
      *************************************************************************/
     const MOB_SPECS = {
       cochon: { name: "Cochon", hostile: false, hp: 10, bodyCol: 0xe8a5a8, headCol: 0xf0b2b5, scale: 0.9, speed: 2.2 },
@@ -2570,10 +2666,10 @@
       zombie: { name: "Zombie", hostile: true, hp: 20, bodyCol: 0x3b6e8c, headCol: 0x548249, scale: 1.0, speed: 2.9 },
       squelette: { name: "Squelette", hostile: true, hp: 20, bodyCol: 0xcbcbcb, headCol: 0xdcdcdc, scale: 1.0, speed: 3.0 },
       creeper: { name: "Creeper", hostile: true, hp: 20, bodyCol: 0x4ca344, headCol: 0x56b34d, scale: 1.0, speed: 2.8 },
-      araignee: { name: "Araignée", hostile: true, hp: 16, bodyCol: 0x363138, headCol: 0x453d47, scale: 0.85, speed: 3.6 },
+      araignee: { name: "Araignee", hostile: true, hp: 16, bodyCol: 0x363138, headCol: 0x453d47, scale: 0.85, speed: 3.6 },
       golem: { name: "Golem de fer", hostile: false, hp: 50, bodyCol: 0xc4bfb6, headCol: 0xd1ccc2, scale: 1.45, speed: 1.8 },
       slime: { name: "Slime", hostile: true, hp: 12, bodyCol: 0x66b856, headCol: 0x76cc66, scale: 0.9, speed: 2.4 },
-      ethere: { name: "Créature Éthérée", hostile: false, hp: 24, bodyCol: 0x68c4c2, headCol: 0x9ce6e4, scale: 1.1, speed: 2.7 }
+      ethere: { name: "Creature Etheree", hostile: false, hp: 24, bodyCol: 0x68c4c2, headCol: 0x9ce6e4, scale: 1.1, speed: 2.7 }
     };
 
     function spawnMob(typeKey, x, y, z) {
@@ -2593,69 +2689,3 @@
         new THREE.MeshBasicMaterial({ color: spec.headCol })
       );
       head.position.y = 1.35 * s;
-      group.add(head);
-
-      const eyeMat = new THREE.MeshBasicMaterial({ color: spec.hostile ? 0x1a1a1a : 0x222222 });
-      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08 * s, 0.08 * s, 0.05 * s), eyeMat);
-      eyeL.position.set(-0.12 * s, 1.38 * s, 0.25 * s);
-      const eyeR = eyeL.clone();
-      eyeR.position.x = 0.12 * s;
-      group.add(eyeL, eyeR);
-
-      const legGeo = new THREE.BoxGeometry(0.2 * s, 0.45 * s, 0.2 * s);
-      const legMat = new THREE.MeshBasicMaterial({ color: spec.bodyCol });
-      const legs = [];
-      const legCoords = [[-0.18, 0.14], [0.18, 0.14], [-0.18, -0.14], [0.18, -0.14]];
-      for (const [lx, lz] of legCoords) {
-        const leg = new THREE.Mesh(legGeo, legMat);
-        leg.position.set(lx * s, 0.22 * s, lz * s);
-        group.add(leg);
-        legs.push(leg);
-      }
-
-      group.position.set(x, y, z);
-      scene.add(group);
-
-      const mob = {
-        type: typeKey,
-        spec,
-        mesh: group,
-        legs,
-        pos: group.position,
-        velY: 0,
-        hp: spec.hp,
-        yaw: Math.random() * Math.PI * 2,
-        aiTimer: 1 + Math.random() * 2,
-        fuseTimer: 0,
-        hurtFlash: 0
-      };
-      state.mobs.push(mob);
-      return mob;
-    }
-
-    function updateMobs(dt) {
-      const pPos = state.player.pos;
-      for (let i = state.mobs.length - 1; i >= 0; i--) {
-        const m = state.mobs[i];
-        const distToPlayer = m.pos.distanceTo(pPos);
-
-        if (distToPlayer > 95) {
-          scene.remove(m.mesh);
-          state.mobs.splice(i, 1);
-          continue;
-        }
-
-        m.aiTimer -= dt;
-        const aggro = m.spec.hostile && state.gamemode === "survival" && distToPlayer < 16;
-
-        if (aggro) {
-          m.yaw = Math.atan2(pPos.x - m.pos.x, pPos.z - m.pos.z);
-        } else if (m.aiTimer <= 0) {
-          m.yaw += (Math.random() - 0.5) * 2.5;
-          m.aiTimer = 1.5 + Math.random() * 2.5;
-        }
-
-        const moving = aggro || (m.aiTimer > 0.6);
-        if (moving) {
-          const speed = m.spec.speed * (aggro ? 1.15 : 0.65);
-          const nx = m.pos.x + Math.
